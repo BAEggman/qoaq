@@ -27,7 +27,7 @@
   "GR-SA-04": "hist-07a.3",
   "GR-SA-06": "hist-07b.4",
   "GR-SA-07": "hist-07a.8",
-  "GRG2-025": "hist-07a.4",
+  "GRG2-025": "hist-07a.8",
   "GRG2-026": "hist-07b.4",
   "HUBGR-0072": "hist-07a.1",
   "HUBGR-0073": "hist-07a.3",
@@ -35,10 +35,11 @@
   "HUBGR-0075": "hist-07b.4",
   "HUBGR-0076": "hist-05b.4",
   "HUBGR-0077": "hist-07a.7",
+  "HUBGR-0078": "hist-07a.8",
   "HUBGR-0079": "hist-05b.7",
   "HUBGR-0081": "hist-07a.9",
   "HUBGR-0086": "hist-07a.7",
-  "HUBGR-0087": "hist-07a.4",
+  "HUBGR-0087": "hist-07a.8",
   "HUBGR-0088": "hist-07b.5",
   "HUBGR-0089": "hist-07a.3",
   "HUBGR-0090": "hist-07a.5",
@@ -172,7 +173,7 @@
   "UHG-067-M01": "hist-01a.3",
   "UHG-067-M02": "hist-01a.3",
   "UHG-067-M03": "new-jq-09.2",
-  "UHG-068": "hist-07a.7",
+  "UHG-068": "hist-07a.8",
   "YY-03": "yyox-02.5"
  }
 }
