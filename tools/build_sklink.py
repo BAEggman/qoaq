@@ -49,6 +49,14 @@ for m in json.loads((LD / 'lesson_map.json').read_text(encoding='utf8')).get('le
     for st in m.get('stations', []):
         for c in st.get('cards') or []:
             orig.setdefault(c, m['id'])
+# 모델이 고른 정거장(tools/sklink_extra.json) — sketchy 정거장 JSON 은 녹음 해시 때문에 고치지 않는다
+EXF = ROOT / 'tools' / 'sklink_extra.json'
+extra = json.loads(EXF.read_text(encoding='utf8')).get('links', {}) if EXF.exists() else {}
+for c, k in extra.items():
+    lid, n = k.rsplit('.', 1)
+    st = next((t for t in L.get(lid, {}).get('stations', []) if str(t['n']) == n), None)
+    if c in ids and st is not None and all(x[2] is not st for x in hits.get(c, [])):
+        hits.setdefault(c, []).append((0, lid, st))
 SKLINK, SKSTOP = {}, {}
 for c in sorted(ids):
     h = sorted(hits.get(c, []), key=lambda t: t[0])[:3]
