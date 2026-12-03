@@ -52,14 +52,21 @@ for m in json.loads((LD / 'lesson_map.json').read_text(encoding='utf8')).get('le
 # 모델이 고른 정거장(tools/sklink_extra.json) — sketchy 정거장 JSON 은 녹음 해시 때문에 고치지 않는다
 EXF = ROOT / 'tools' / 'sklink_extra.json'
 extra = json.loads(EXF.read_text(encoding='utf8')).get('links', {}) if EXF.exists() else {}
-for c, k in extra.items():
-    lid, n = k.rsplit('.', 1)
-    st = next((t for t in L.get(lid, {}).get('stations', []) if str(t['n']) == n), None)
-    if c in ids and st is not None and all(x[2] is not st for x in hits.get(c, [])):
-        hits.setdefault(c, []).append((0, lid, st))
+# [2026-12-03] 값은 정거장 하나 또는 목록(전수 검수에서 빠진 항목을 맡는 정거장을 더함)
+for c, ks in extra.items():
+    for k in ([ks] if isinstance(ks, str) else ks):
+        lid, n = k.rsplit('.', 1)
+        st = next((t for t in L.get(lid, {}).get('stations', []) if str(t['n']) == n), None)
+        if c in ids and st is not None and all(x[2] is not st for x in hits.get(c, [])):
+            hits.setdefault(c, []).append((0, lid, st))
+# [2026-12-03] 전수 검수에서 답과 무관하다고 본 연결을 뗀다(tools/sklink_extra.json 의 drop: 카드 → ['과.정거장'])
+DROP = json.loads(EXF.read_text(encoding='utf8')).get('drop', {}) if EXF.exists() else {}
+for c, ks in DROP.items():
+    if c in hits:
+        hits[c] = [x for x in hits[c] if f"{x[1]}.{x[2]['n']}" not in ks]
 SKLINK, SKSTOP = {}, {}
 for c in sorted(ids):
-    h = sorted(hits.get(c, []), key=lambda t: t[0])[:3]
+    h = sorted(hits.get(c, []), key=lambda t: t[0])[:6]
     if not h and orig.get(c) in L:
         x = L[orig[c]]
         h = [(1, x['id'], x['stations'][0])]

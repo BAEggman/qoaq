@@ -1,34 +1,87 @@
 {
- "_왜": "2026-12-02 · sketchy 정거장 src 에 카드 id 가 없는 카드를 모델(Sonnet → 확신 낮은 줄은 Opus)이 그 정거장에 이었다. 정거장 JSON 을 고치면 녹음 승인 해시가 깨지므로 여기에 둔다. 사용자 판정 칸: 프로젝트 폴더 SRS연결감사_20261202/한의학_모델판정_20261202.csv",
+ "_왜": "2026-12-02 · sketchy 정거장 src 에 카드 id 가 없는 카드를 모델(Sonnet → 확신 낮은 줄은 Opus)이 그 정거장에 이었다. 정거장 JSON 을 고치면 녹음 승인 해시가 깨지므로 여기에 둔다. 사용자 판정 칸: 프로젝트 폴더 SRS연결감사_20261202/한의학_모델판정_20261202.csv · 2026-12-03 전수 검수(Sonnet 1차 → Opus 다시 보기): 빠진 항목을 맡는 정거장을 links 에 더하고(값이 목록일 수 있음), 답과 무관한 연결은 drop 에 적는다.",
  "links": {
-  "BC-SA-01": "hist-01a.8",
+  "BC-SA-01": [
+   "hist-01a.8",
+   "new-etc-13.4",
+   "new-etc-13.5",
+   "new-etc-13.6"
+  ],
   "BC-SA-03": "hist-02a.3",
   "BC-SA-04": "hist-03a.7",
-  "BC-SA-05": "hist-05b.2",
+  "BC-SA-05": [
+   "hist-05b.2",
+   "hist-05b.4"
+  ],
   "BIG-016": "new-etc-05.1",
   "BIN-SA-04-01": "hist-04.7",
   "BIN-SA-04-02": "hist-04.7",
   "BIN-SA-04-03": "hist-04.7",
   "BIN-SA-05": "hist-09.2",
-  "BJ-10J-01": "hist-03b.3",
-  "BJ-SA-02": "hist-02b.1",
-  "BJ-SA-04": "hist-02a.9",
-  "BJ-SA-05": "hist-06a.5",
-  "BJ-SA-06": "new-etc-04.4",
-  "BZ-BY-01": "hist-01b.2",
-  "BZ-BY-06": "new-etc-32.1",
-  "BZ-BY-06-M01": "hist-01b.2",
+  "BJ-10J-01": [
+   "hist-03b.3",
+   "hist-03b.2"
+  ],
+  "BJ-SA-02": [
+   "hist-02b.1",
+   "hist-01b.1",
+   "hist-01b.2"
+  ],
+  "BJ-SA-04": [
+   "hist-02a.9",
+   "hist-04.4"
+  ],
+  "BJ-SA-05": [
+   "hist-06a.5",
+   "hist-05b.1"
+  ],
+  "BJ-SA-06": [
+   "new-etc-04.4",
+   "hist-08a.4",
+   "hist-10.3"
+  ],
+  "BZ-BY-01": [
+   "hist-01b.2",
+   "hist-01b.1"
+  ],
+  "BZ-BY-06": [
+   "new-etc-32.1",
+   "hist-04.5"
+  ],
+  "BZ-BY-06-M01": [
+   "hist-01b.2",
+   "hist-01b.1"
+  ],
   "BZ-BY-06-M02": "hist-09.6",
   "BZ-BY-06-M03": "hist-09.8",
   "BZ-BY-06-M04": "hist-04.5",
   "CI-01-06": "new-etc-28.2",
-  "GAP1-011": "new-uk-12.7",
-  "GR-SA-02": "hist-07a.1",
-  "GR-SA-04": "hist-07a.3",
+  "GAP1-011": [
+   "new-uk-12.7",
+   "new-uk-12.8"
+  ],
+  "GR-SA-02": [
+   "hist-07a.1",
+   "hist-07a.2"
+  ],
+  "GR-SA-04": [
+   "hist-07a.3",
+   "hist-07a.4"
+  ],
   "GR-SA-06": "hist-07b.4",
   "GR-SA-07": "hist-07a.8",
-  "GRG2-025": "hist-07a.8",
-  "GRG2-026": "hist-07b.4",
+  "GRG2-025": [
+   "hist-07a.8",
+   "hist-07a.2",
+   "hist-07a.4",
+   "hist-07a.6"
+  ],
+  "GRG2-026": [
+   "hist-07b.4",
+   "hist-07b.5",
+   "hist-07b.2",
+   "hist-07b.3"
+  ],
   "HUBGR-0072": "hist-07a.1",
   "HUBGR-0073": "hist-07a.3",
   "HUBGR-0074": "hist-07a.5",
@@ -39,7 +92,12 @@
   "HUBGR-0079": "hist-05b.7",
   "HUBGR-0081": "hist-07a.9",
   "HUBGR-0086": "hist-07a.7",
-  "HUBGR-0087": "hist-07a.8",
+  "HUBGR-0087": [
+   "hist-07a.8",
+   "hist-07a.2",
+   "hist-07a.4",
+   "hist-07a.6"
+  ],
   "HUBGR-0088": "hist-07b.5",
   "HUBGR-0089": "hist-07a.3",
   "HUBGR-0090": "hist-07a.5",
@@ -50,11 +108,23 @@
   "HUBGR-0095": "hist-05b.7",
   "HUBGR-0096": "hist-03a.6",
   "HUBGR-0097": "hist-07a.1",
-  "HUBGR-0098": "hist-03a.1",
-  "HUBGR-0099": "hist-07a.3",
+  "HUBGR-0098": [
+   "hist-03a.1",
+   "hist-03a.6"
+  ],
+  "HUBGR-0099": [
+   "hist-07a.3",
+   "hist-07a.5"
+  ],
   "HUBGR-0100": "hist-07b.4",
-  "HUBGR-0101": "hist-07a.7",
-  "HUBGR-0102": "hist-05b.7",
+  "HUBGR-0101": [
+   "hist-07a.7",
+   "hist-05b.4"
+  ],
+  "HUBGR-0102": [
+   "hist-05b.7",
+   "hist-07a.8"
+  ],
   "HUBGR-0110": "hist-07a.3",
   "HUBJQ-0155": "new-jq-20.3",
   "HUBJQ-0156": "new-jq-20.5",
@@ -64,50 +134,126 @@
   "HUBJQ-0160": "zds-09.8",
   "HUBJQ-0161": "new-jq-14.1",
   "HUBJQ-0162": "new-jq-17.9",
-  "JD-MAEK-03": "hist-01b.6",
+  "JD-MAEK-03": [
+   "hist-01b.6",
+   "hist-01a.5"
+  ],
   "JS-SIN-05-02": "hist-08b.2",
-  "JSG-001": "yyox-03.3",
+  "JSG-001": [
+   "yyox-03.3",
+   "yyox-03.7",
+   "new-zj-09.1"
+  ],
   "OH-01": "yyox-03.2",
   "OHG-025": "yyox-07.6",
   "OHG-027": "yyox-07.7",
   "OHG-033": "yyox-03.2",
   "OHG-051": "yyox-01.1",
-  "SW-WB-01": "hist-09.6",
+  "SW-WB-01": [
+   "hist-09.6",
+   "hist-09.8"
+  ],
   "SW-WB-02-01": "hist-09.6",
   "SW-WB-02-02": "hist-09.7",
   "SW-WB-02-03": "hist-09.8",
   "SW-WB-02-04": "hist-09.9",
-  "UH-4G-01": "hist-06a.1",
-  "UH-4G-02": "hist-06a.2",
-  "UH-4G-03": "hist-06a.3",
+  "UH-4G-01": [
+   "hist-06a.1",
+   "hist-06a.3",
+   "hist-06a.5",
+   "hist-06a.7"
+  ],
+  "UH-4G-02": [
+   "hist-06a.2",
+   "hist-06a.1"
+  ],
+  "UH-4G-03": [
+   "hist-06a.3",
+   "hist-06a.4"
+  ],
   "UH-4G-04": "hist-06a.5",
-  "UH-4G-05": "hist-06a.8",
+  "UH-4G-05": [
+   "hist-06a.8",
+   "hist-06a.7",
+   "hist-06a.9"
+  ],
   "UH-BC-01-01": "hist-01a.8",
   "UH-BC-01-02": "hist-01a.9",
-  "UH-KR-01": "hist-12.2",
+  "UH-KR-01": [
+   "hist-12.2",
+   "hist-12.3",
+   "hist-12.5"
+  ],
   "UH-KR-02": "hist-12.4",
-  "UH-KR-03": "hist-12.6",
-  "UH-KR-04": "hist-13.1",
+  "UH-KR-03": [
+   "hist-12.6",
+   "hist-12.7"
+  ],
+  "UH-KR-04": [
+   "hist-13.1",
+   "hist-13.2",
+   "hist-13.4"
+  ],
   "UH-KR-05": "hist-13.5",
   "UH-KR-06": "hist-13.7",
   "UH-MQ-01": "hist-05b.4",
   "UH-MQ-02": "hist-09.2",
-  "UH-MQ-03": "hist-09.4",
-  "UH-MQ-04": "hist-09.8",
-  "UH-MQ-05": "hist-10.6",
-  "UH-MQ-06": "hist-10.1",
-  "UH-MQ-07-01": "hist-08a.4",
-  "UH-MQ-07-02": "hist-08b.5",
+  "UH-MQ-03": [
+   "hist-09.4",
+   "hist-09.6"
+  ],
+  "UH-MQ-04": [
+   "hist-09.8",
+   "hist-09.9"
+  ],
+  "UH-MQ-05": [
+   "hist-10.6",
+   "hist-10.7"
+  ],
+  "UH-MQ-06": [
+   "hist-10.1",
+   "hist-08a.3"
+  ],
+  "UH-MQ-07-01": [
+   "hist-08a.4",
+   "hist-08a.1",
+   "hist-08b.1"
+  ],
+  "UH-MQ-07-02": [
+   "hist-08b.5",
+   "hist-08b.7"
+  ],
   "UH-NAN-01": "hist-01a.1",
-  "UH-NAN-03": "hist-01a.3",
-  "UH-NJ-01": "hist-01a.6",
+  "UH-NAN-03": [
+   "hist-01a.3",
+   "new-zj-10.5"
+  ],
+  "UH-NJ-01": [
+   "hist-01a.6",
+   "hist-01a.8",
+   "hist-01b.2",
+   "hist-01b.3"
+  ],
   "UH-NJ-02": "hist-01a.6",
   "UH-NJ-03": "hist-01a.7",
-  "UH-SH-01": "hist-01b.1",
-  "UH-SH-02": "hist-01b.2",
-  "UH-SH-03": "hist-01b.1",
+  "UH-SH-01": [
+   "hist-01b.1",
+   "hist-01b.7"
+  ],
+  "UH-SH-02": [
+   "hist-01b.2",
+   "hist-01b.3"
+  ],
+  "UH-SH-03": [
+   "hist-01b.1",
+   "hist-01b.2"
+  ],
   "UH-SJ-01": "hist-06b.2",
-  "UH-SJ-02": "hist-04.1",
+  "UH-SJ-02": [
+   "hist-04.1",
+   "hist-04.2",
+   "hist-04.3"
+  ],
   "UH-SJ-02-M01": "hist-04.1",
   "UH-SJ-02-M02": "hist-04.2",
   "UH-SJ-02-M03": "hist-04.3",
@@ -115,14 +261,26 @@
   "UH-SJ-03-02": "hist-04.7",
   "UH-SJ-03-03": "hist-04.7",
   "UH-SJ-04-03": "hist-06b.5",
-  "UH-SJ-05": "hist-07a.3",
+  "UH-SJ-05": [
+   "hist-07a.3",
+   "hist-07a.5",
+   "hist-07b.4"
+  ],
   "UH-SJ-06-01": "hist-04.4",
   "UH-ST-02": "hist-01b.6",
   "UH-ST-03": "hist-07a.1",
-  "UH-ST-04": "hist-02b.2",
+  "UH-ST-04": [
+   "hist-02b.2",
+   "hist-02b.1",
+   "hist-02b.4"
+  ],
   "UH-ST-05-01": "hist-03a.2",
   "UH-ST-05-02": "hist-03a.7",
-  "UH-ST-06": "hist-03c.4",
+  "UH-ST-06": [
+   "hist-03c.4",
+   "hist-03c.5",
+   "hist-03c.6"
+  ],
   "UHG-001": "hist-11.2",
   "UHG-002": "hist-11.1",
   "UHG-003": "hist-11.4",
@@ -142,38 +300,860 @@
   "UHG-018": "hist-12.1",
   "UHG-019": "hist-12.3",
   "UHG-020": "hist-12.2",
-  "UHG-021": "hist-06a.1",
-  "UHG-022": "hist-06a.3",
+  "UHG-021": [
+   "hist-06a.1",
+   "hist-06a.2"
+  ],
+  "UHG-022": [
+   "hist-06a.3",
+   "hist-06a.4"
+  ],
   "UHG-023": "hist-06a.5",
-  "UHG-024": "hist-06a.7",
+  "UHG-024": [
+   "hist-06a.7",
+   "hist-06a.8",
+   "hist-06a.9"
+  ],
   "UHG-025": "hist-06a.6",
-  "UHG-026": "hist-08a.1",
-  "UHG-028": "hist-05a.1",
-  "UHG-029": "hist-03b.6",
+  "UHG-026": [
+   "hist-08a.1",
+   "hist-08a.4",
+   "hist-08b.1",
+   "hist-08b.3",
+   "hist-08b.4"
+  ],
+  "UHG-028": [
+   "hist-05a.1",
+   "hist-05a.9",
+   "hist-05a.2",
+   "hist-05a.4",
+   "hist-05a.6"
+  ],
+  "UHG-029": [
+   "hist-03b.6",
+   "hist-05a.4",
+   "hist-03b.4"
+  ],
   "UHG-033": "hist-01b.8",
   "UHG-034": "hist-09.1",
   "UHG-035": "hist-10.5",
   "UHG-036": "hist-02a.9",
-  "UHG-037": "hist-10.3",
+  "UHG-037": [
+   "hist-10.3",
+   "hist-10.4"
+  ],
   "UHG-041": "hist-10.7",
   "UHG-042": "hist-09.9",
   "UHG-043": "hist-07a.7",
   "UHG-044": "hist-07b.6",
-  "UHG-045": "hist-06b.2",
+  "UHG-045": [
+   "hist-06b.2",
+   "hist-06b.3"
+  ],
   "UHG-046": "hist-04.6",
   "UHG-053": "hist-08b.4",
   "UHG-054": "hist-05b.5",
   "UHG-055": "hist-05b.3",
   "UHG-058": "hist-07b.3",
   "UHG-059": "hist-01b.4",
-  "UHG-060": "hist-07a.8",
+  "UHG-060": [
+   "hist-07a.8",
+   "hist-07b.7",
+   "hist-07b.8"
+  ],
   "UHG-061": "hist-05a.7",
   "UHG-062": "hist-03b.5",
-  "UHG-067": "hist-01a.3",
+  "UHG-067": [
+   "hist-01a.3",
+   "new-jq-09.2"
+  ],
   "UHG-067-M01": "hist-01a.3",
   "UHG-067-M02": "hist-01a.3",
   "UHG-067-M03": "new-jq-09.2",
-  "UHG-068": "hist-07a.8",
-  "YY-03": "yyox-02.5"
+  "UHG-068": [
+   "hist-07a.8",
+   "hist-07a.10"
+  ],
+  "YY-03": "yyox-02.5",
+  "BJ-GS-01": "hp-06.2",
+  "BJ-MM-01-03": "hp-07.4",
+  "BJ-SA-03": [
+   "hist-04.2",
+   "hist-04.1"
+  ],
+  "JD-MAEK-02": [
+   "new-zj-26.3",
+   "new-zj-26.4"
+  ],
+  "JD-MOON-01": [
+   "zds-11.2",
+   "zds-11.3",
+   "zds-11.4"
+  ],
+  "JD-MUN-04-04": "hp-15.4",
+  "JD-SUL-01": [
+   "new-zj-18.2",
+   "new-zj-18.3"
+  ],
+  "UH-NAN-02": [
+   "hist-01a.5",
+   "new-gr-12.2"
+  ],
+  "UH-NAN-04": "mer-11.5",
+  "UHG-027": [
+   "hist-01a.8",
+   "hist-03a.7",
+   "hist-05a.4",
+   "hist-05b.4",
+   "hist-05b.5"
+  ],
+  "UHG-031": [
+   "mer-13.2",
+   "mer-13.7",
+   "mer-13.8"
+  ],
+  "UHG-032": [
+   "mer-13.4",
+   "mer-13.5"
+  ],
+  "UHG-038": [
+   "hist-05b.1",
+   "hist-05b.2"
+  ],
+  "CI-12-02": "yyox-04.3",
+  "CI-12-03": [
+   "yyox-04.9",
+   "yyox-04.4",
+   "yyox-04.5",
+   "yyox-04.6",
+   "yyox-04.7"
+  ],
+  "OH-09": "yyox-08.8",
+  "OHG-001": "hp-15.4",
+  "OHG-002": "hp-15.6",
+  "OHG-021": [
+   "yyox-02.9",
+   "new-uk-03.5",
+   "new-etc-10.2",
+   "new-uk-06.5",
+   "new-uk-06.4"
+  ],
+  "OHG-022": "new-uk-05.5",
+  "OHG-026": [
+   "yyox-08.6",
+   "yyox-08.8"
+  ],
+  "OHG-028": "yyox-08.4",
+  "OHG-030": "yyox-10.9",
+  "OHG-032": "yyox-10.4",
+  "OHG-034": [
+   "zds-01.3",
+   "zds-03.3",
+   "zds-04.3",
+   "zds-06.7"
+  ],
+  "OHG-042": "yyox-02.4",
+  "OHG-043": "hp-16.4",
+  "OHG2-001": "yyox-08.8",
+  "OHG2-002": [
+   "yyox-08.6",
+   "yyox-08.8"
+  ],
+  "OHG2-003": [
+   "yyox-08.6",
+   "yyox-08.8"
+  ],
+  "OHG2-005": [
+   "yyox-08.2",
+   "yyox-08.3"
+  ],
+  "OHG2-006": "new-uk-05.1",
+  "OHG2-008": "hp-14.3",
+  "OHG2-009": "new-zj-08.1",
+  "OHG2-015": "yyox-10.4",
+  "PG-03": [
+   "yyox-12.5",
+   "yyox-12.6",
+   "yyox-12.7",
+   "yyox-12.9"
+  ],
+  "PG-04": [
+   "yyox-13.2",
+   "yyox-13.3",
+   "yyox-13.4",
+   "yyox-13.5",
+   "yyox-13.6",
+   "yyox-13.7",
+   "yyox-13.8"
+  ],
+  "YY-01": [
+   "yyox-02.2",
+   "yyox-02.3"
+  ],
+  "YY-02": "yyox-02.7",
+  "YY-17": [
+   "hp-15.1",
+   "hp-15.2"
+  ],
+  "YY-20": "hp-16.6",
+  "YY-22-02": [
+   "zds-13.2",
+   "zds-13.3",
+   "zds-13.4"
+  ],
+  "YY-23": [
+   "new-uk-06.1",
+   "new-uk-06.2"
+  ],
+  "GAP1-015": "new-uk-15.2",
+  "OGI-OUN-01": [
+   "new-uk-08.2",
+   "new-uk-08.1"
+  ],
+  "OGI-SAM-02": [
+   "new-uk-09.5",
+   "new-uk-09.6",
+   "new-uk-09.7"
+  ],
+  "OGI-SANG-07": [
+   "yyox-14.5",
+   "yyox-14.3",
+   "yyox-14.4"
+  ],
+  "HUBJQ-0117": "new-jq-20.3",
+  "HUBJQ-0118": "new-jq-20.3",
+  "HUBJQ-0119": "new-jq-20.3",
+  "HUBJQ-0120": "new-jq-20.8",
+  "HUBJQ-0122": "new-jq-20.8",
+  "JGG-001": [
+   "new-jq-02.2",
+   "new-jq-02.3"
+  ],
+  "JGG-002": [
+   "new-jq-02.4",
+   "new-jq-02.5",
+   "new-jq-02.6"
+  ],
+  "JGG-003": [
+   "new-jq-23.1",
+   "new-jq-23.2",
+   "new-jq-23.3",
+   "new-jq-23.4",
+   "new-jq-23.5"
+  ],
+  "JGG-005": "new-jq-18.6",
+  "JGG-006": "new-jq-11.5",
+  "JGG-008": "new-jq-20.5",
+  "JGG-009": "new-jq-22.3",
+  "JGG-016": "new-jq-11.3",
+  "JGG-017": "new-zj-06.3",
+  "JGG-018": "new-jq-11.3",
+  "JGG-019": "new-jq-10.8",
+  "JQ-HYUL-09": [
+   "new-jq-17.6",
+   "new-jq-17.7",
+   "new-jq-17.8"
+  ],
+  "JQ-REL-07": "new-jq-22.3",
+  "JQ-SHIN-06": [
+   "new-jq-15.1",
+   "new-jq-15.5",
+   "new-jq-15.3",
+   "new-jq-15.7",
+   "new-jq-15.9"
+  ],
+  "JQ-SHIN-14": [
+   "new-jq-15.1",
+   "new-jq-15.5",
+   "new-jq-15.3",
+   "new-jq-15.7",
+   "new-jq-15.9"
+  ],
+  "GR-BY-01": "new-gr-10.2",
+  "GR-BY-02": "new-gr-10.4",
+  "GR-BY-04": "new-gr-11.1",
+  "GR-BY-05": "new-gr-11.2",
+  "GR-BY-06": "new-gr-11.5",
+  "GR-BY-08": "new-gr-11.8",
+  "GR-GP-02": [
+   "new-gr-13.2",
+   "new-gr-13.3"
+  ],
+  "GR-GP-03": "new-gr-13.6",
+  "GR-GP-05": "new-gr-14.1",
+  "GR-GP-06": "new-gr-14.4",
+  "GR-GP-09": [
+   "new-gr-12.3",
+   "new-gr-12.4"
+  ],
+  "GR-GS-03": [
+   "new-gr-03.2",
+   "new-gr-03.3",
+   "new-gr-03.4",
+   "new-gr-03.5"
+  ],
+  "GR-M12-06": "mer-04.5",
+  "GR-M12-07": "mer-04.5",
+  "GR-M12-08": [
+   "mer-04.6",
+   "new-gr-43.1"
+  ],
+  "GR-QA-02": "mer-04.4",
+  "GR-QA-03": "mer-10.2",
+  "GR-SA-01": [
+   "new-gr-02.2",
+   "new-gr-02.3"
+  ],
+  "GR-SA-05": [
+   "hist-07a.5",
+   "hist-07a.6"
+  ],
+  "GRG-005": [
+   "mer-08.5",
+   "mer-08.2",
+   "mer-08.6",
+   "mer-08.8"
+  ],
+  "GRG-006": [
+   "mer-08.9",
+   "mer-08.3",
+   "mer-08.6"
+  ],
+  "GRG-012": [
+   "new-gr-15.6",
+   "new-gr-15.7",
+   "new-gr-15.8"
+  ],
+  "GRG-013": "new-gr-13.6",
+  "GRG-014": [
+   "new-gr-13.8",
+   "new-gr-13.9"
+  ],
+  "GRG-015": [
+   "new-gr-14.3",
+   "new-gr-14.4",
+   "new-gr-14.5"
+  ],
+  "GRG-017": "new-gr-12.5",
+  "GRG-019": "new-gr-05.7",
+  "GRG-020": [
+   "mer-10.8",
+   "new-gr-05.4"
+  ],
+  "GRG-021": "new-gr-06.3",
+  "GRG-022": "new-gr-18.2",
+  "GRG-025": [
+   "mer-10.8",
+   "mer-09.1",
+   "mer-09.2",
+   "mer-09.3",
+   "mer-09.5"
+  ],
+  "GRG-030": [
+   "new-gr-03.6",
+   "new-gr-03.7",
+   "new-gr-03.9"
+  ],
+  "GRG2-008": [
+   "new-gr-13.7",
+   "new-gr-13.9"
+  ],
+  "GRG2-011": [
+   "new-gr-07.3",
+   "new-gr-07.4",
+   "new-gr-07.5"
+  ],
+  "GRG2-012": [
+   "mer-02.2",
+   "mer-02.4",
+   "mer-02.5"
+  ],
+  "GRG2-015": "mer-04.2",
+  "GRG2-022": "mer-06.12",
+  "GRG2-024": [
+   "new-gr-04.7",
+   "mer-10.8"
+  ],
+  "GRG3-004": "new-gr-47.2",
+  "GRG3-008": [
+   "new-gr-09.8",
+   "new-gr-44.1"
+  ],
+  "GRG3-009": [
+   "new-gr-13.10",
+   "new-gr-13.8"
+  ],
+  "GRG3-017": "mer-04.6",
+  "GRG3-019": "new-gr-02.5",
+  "HUBGR-0022": "mer-10.2",
+  "HUBGR-0044": [
+   "mer-10.1",
+   "mer-10.2"
+  ],
+  "HUBGR-0082": "hist-07a.2",
+  "HUBGR-0083": "hist-07a.4",
+  "HUBGR-0084": "hist-07a.6",
+  "HUBGR-0085": "hist-07a.8",
+  "HUBGR-0103": [
+   "hist-07a.1",
+   "hist-03a.1",
+   "hist-07a.3",
+   "hist-07b.4",
+   "hist-07a.7",
+   "hist-07a.8"
+  ],
+  "HUBGR-0136": "new-gr-11.1",
+  "HUBGR-0137": "mer-03.12",
+  "HUBGR-0181": "mer-07.2",
+  "HUBGR-0182": "mer-07.6",
+  "HUBGR-0183": "mer-07.7",
+  "HUBGR-0197": "mer-05.2",
+  "HUBGR-0202": "mer-12.2",
+  "HUBGR-0204": [
+   "new-gr-20.1",
+   "new-gr-20.2"
+  ],
+  "HUBGR-0205": [
+   "new-gr-21.1",
+   "new-gr-21.2"
+  ],
+  "HUBGR-0206": [
+   "new-gr-22.1",
+   "new-gr-22.2"
+  ],
+  "HUBGR-0207": [
+   "new-gr-23.1",
+   "new-gr-23.2"
+  ],
+  "HUBGR-0208": [
+   "new-gr-24.1",
+   "new-gr-24.2"
+  ],
+  "HUBGR-0209": [
+   "new-gr-25.1",
+   "new-gr-25.2"
+  ],
+  "HUBGR-0210": [
+   "new-gr-26.1",
+   "new-gr-26.2"
+  ],
+  "HUBGR-0211": [
+   "new-gr-27.1",
+   "new-gr-27.2"
+  ],
+  "HUBGR-0212": [
+   "new-gr-28.1",
+   "new-gr-28.2"
+  ],
+  "HUBGR-0213": [
+   "new-gr-29.1",
+   "new-gr-29.2"
+  ],
+  "HUBGR-0214": [
+   "new-gr-30.1",
+   "new-gr-30.2"
+  ],
+  "HUBGR-0219": "new-gr-20.3",
+  "HUBGR-0222": "new-gr-20.4",
+  "HUBGR-0223": "new-gr-21.3",
+  "HUBGR-0226": "new-gr-21.4",
+  "HUBGR-0230": "new-gr-22.4",
+  "HUBGR-0231": "new-gr-23.3",
+  "HUBGR-0233": [
+   "mer-09.3",
+   "new-gr-23.6"
+  ],
+  "HUBGR-0234": "new-gr-23.4",
+  "HUBGR-0235": "new-gr-24.3",
+  "HUBGR-0238": "new-gr-24.4",
+  "HUBGR-0242": "new-gr-25.4",
+  "HUBGR-0243": "new-gr-26.3",
+  "HUBGR-0246": "new-gr-26.4",
+  "HUBGR-0247": "new-gr-27.3",
+  "HUBGR-0250": "new-gr-27.4",
+  "HUBGR-0251": "new-gr-28.3",
+  "HUBGR-0254": "new-gr-28.4",
+  "HUBGR-0255": "new-gr-29.3",
+  "HUBGR-0258": "new-gr-29.4",
+  "HUBGR-0259": "new-gr-30.3",
+  "HUBGR-0262": "new-gr-30.4",
+  "JS-BI-01": [
+   "new-zj-04.1",
+   "new-zj-04.5",
+   "new-zj-04.7"
+  ],
+  "JS-BI-01-M02": "new-zj-04.1",
+  "JS-BI-03": "new-zj-04.6",
+  "JS-BI-05": [
+   "zds-03.2",
+   "zds-03.3",
+   "new-zj-08.4"
+  ],
+  "JS-CORE-03": "new-zj-01.4",
+  "JS-CORE-05": [
+   "zds-04.2",
+   "zds-05.2"
+  ],
+  "JS-CORE-06": [
+   "zds-04.1",
+   "zds-05.1"
+  ],
+  "JS-CORE-10": [
+   "hp-11.1",
+   "hp-11.2",
+   "hp-11.3",
+   "hp-11.4"
+  ],
+  "JS-GAN-01": [
+   "new-zj-02.1",
+   "new-zj-02.7"
+  ],
+  "JS-GAN-02": [
+   "new-zj-02.2",
+   "new-zj-02.3",
+   "new-zj-02.4",
+   "new-zj-02.5"
+  ],
+  "JS-GAN-03": "new-zj-02.7",
+  "JS-GAN-04": [
+   "zds-01.2",
+   "zds-01.3",
+   "new-zj-08.4"
+  ],
+  "JS-PYE-01": [
+   "new-zj-05.1",
+   "new-zj-05.2",
+   "new-zj-05.3",
+   "new-zj-05.4",
+   "new-zj-05.6"
+  ],
+  "JS-PYE-01-M03": "new-zj-05.2",
+  "JS-PYE-01-M05": "new-zj-05.6",
+  "JS-PYE-03": "new-zj-05.3",
+  "JS-PYE-06": [
+   "zds-04.2",
+   "new-zj-08.4"
+  ],
+  "JS-SIM-01": [
+   "new-zj-03.1",
+   "new-zj-03.2"
+  ],
+  "JS-SIM-04": [
+   "zds-02.2",
+   "new-zj-08.4"
+  ],
+  "JS-SIM-05": "new-zj-03.7",
+  "JS-SIN-01": [
+   "new-zj-06.1",
+   "new-zj-06.4",
+   "new-zj-06.6"
+  ],
+  "JS-SIN-04": [
+   "zds-05.2",
+   "new-zj-08.4"
+  ],
+  "JS-YB-02": "new-zj-09.5",
+  "JS-YB-03": "new-zj-09.8",
+  "JSG-002": [
+   "new-zj-03.7",
+   "new-zj-09.9",
+   "new-zj-09.7"
+  ],
+  "JSG-003": [
+   "new-zj-10.3",
+   "new-zj-10.1"
+  ],
+  "JSG-004": "new-zj-01.3",
+  "JSG-005": "new-zj-01.5",
+  "JSG-008": [
+   "new-uk-02.5",
+   "new-uk-02.4",
+   "new-uk-02.2"
+  ],
+  "JSG-012": [
+   "new-zj-15.7",
+   "new-zj-15.8"
+  ],
+  "JSG-014": [
+   "new-zj-05.4",
+   "hp-10.8"
+  ],
+  "JSG-015": "zds-02.2",
+  "JSG-016": "new-zj-02.6",
+  "JSG-017": [
+   "new-zj-04.11",
+   "zds-03.4",
+   "new-zj-04.2",
+   "new-zj-04.5",
+   "new-zj-04.7"
+  ],
+  "JSG-018": [
+   "new-zj-06.6",
+   "new-zj-15.5",
+   "new-zj-06.5"
+  ],
+  "JSG-019": [
+   "new-zj-09.3",
+   "new-zj-09.5"
+  ],
+  "JSG-021": [
+   "new-zj-09.1",
+   "new-zj-09.7",
+   "new-zj-09.8"
+  ],
+  "JSG-031": "zds-07.6",
+  "JSG-032": "new-zj-14.8",
+  "JSG-033": "new-zj-14.2",
+  "JSG-039": "new-zj-02.1",
+  "JSG-040": "zds-08.3",
+  "JSG-041": [
+   "zds-07.5",
+   "zds-07.4"
+  ],
+  "JSG-051": [
+   "new-zj-02.2",
+   "new-zj-02.3",
+   "new-zj-02.4",
+   "new-zj-02.5"
+  ],
+  "JSG2-021": "zds-08.3",
+  "JSG2-025": "new-zj-04.2",
+  "JSG3-001": "new-zj-09.4",
+  "JSG3-002": "new-zj-10.1",
+  "JSG3-004": "new-zj-10.3",
+  "JSG3-005": "new-zj-17.7",
+  "JSG3-006": "zds-07.6",
+  "JSG3-007": "new-zj-13.3",
+  "JSG3-014": [
+   "new-zj-14.1",
+   "new-zj-03.1"
+  ],
+  "SU2-JS-01": [
+   "new-zj-15.8",
+   "new-zj-15.6"
+  ],
+  "SU2-JS-02": [
+   "new-zj-15.7",
+   "new-zj-15.6"
+  ],
+  "BIG-004": [
+   "hp-08.2",
+   "hp-08.3",
+   "hp-08.5"
+  ],
+  "BIG-005": [
+   "hp-09.2",
+   "hp-09.3",
+   "hp-09.5",
+   "hp-09.6",
+   "hp-09.8"
+  ],
+  "BIG-006": [
+   "hp-10.4",
+   "hp-10.2",
+   "hp-10.5"
+  ],
+  "BIG-007": "hp-10.1",
+  "BIG-008": [
+   "hp-08.2",
+   "hp-09.5",
+   "hp-10.4"
+  ],
+  "BIG-009": [
+   "new-etc-07.4",
+   "new-etc-07.5",
+   "new-etc-07.6",
+   "new-etc-07.7"
+  ],
+  "BIG-010": "hp-12.4",
+  "BIG-011": "hp-18.6",
+  "BIG-012": "hp-14.3",
+  "BIG-013": "hp-18.7",
+  "BIN-CHIL-03": [
+   "hp-11.2",
+   "hp-11.3",
+   "hp-11.4",
+   "hp-11.5",
+   "hp-11.6"
+  ],
+  "BIN-EUM-01-01": "hp-13.2",
+  "BIN-HWA-01": "hp-10.1",
+  "BIN-HWA-02": [
+   "hp-10.2",
+   "hp-10.5",
+   "hp-10.6"
+  ],
+  "BIN-HWA-02-M04": "new-etc-09a.2",
+  "BIN-JO-02": "hp-10.8",
+  "BIN-PUNG-01": [
+   "hp-08.3",
+   "hp-08.5"
+  ],
+  "BIN-PUNG-01-M02": "hp-08.2",
+  "BIN-SA-03": [
+   "new-etc-05.4",
+   "new-etc-05.5"
+  ],
+  "BIN-SA-06": "hist-10.7",
+  "BIN-SEO-02": [
+   "hp-10.2",
+   "hp-10.3"
+  ],
+  "BIN-SEUP-02": "hp-09.6",
+  "BGI-19-01": [
+   "new-etc-09a.4",
+   "new-etc-09a.5"
+  ],
+  "BGI-19-03": "new-etc-09a.11",
+  "BGI-19-04": [
+   "new-etc-09b.4",
+   "new-etc-09b.5"
+  ],
+  "BGI-19-05": "new-etc-09b.9",
+  "BGI-JIN-01": "new-etc-12.1",
+  "BGI-NAE-07-01": "hp-10.2",
+  "BGI-SA-01": "hp-14.3",
+  "BGI-SA-05": "hp-16.2",
+  "BGI-YY-01": "hp-15.2",
+  "BGI-YY-06": "hp-16.6",
+  "BGI-YY-07": "hp-17.3",
+  "BGI-YY-08": "hp-15.2",
+  "GAP1-021": [
+   "new-zj-23.3",
+   "zds-14.7"
+  ],
+  "SW-M6-02": "zds-14.4",
+  "SW-M6-05": [
+   "zds-14.5",
+   "zds-14.7"
+  ],
+  "SW-M6-07-01": "zds-14.11",
+  "SW-M6-08": [
+   "zds-15.5",
+   "zds-15.6"
+  ],
+  "SW-M6-09": [
+   "zds-15.8",
+   "zds-15.9"
+  ],
+  "SW-M6-11": "new-etc-30.5",
+  "SW-M6-12": [
+   "zds-15.12",
+   "zds-15.10"
+  ],
+  "SW-SHR-01": [
+   "new-etc-32.4",
+   "zds-14.4"
+  ],
+  "SW-WQ-01": [
+   "zds-16.6",
+   "zds-16.9",
+   "zds-16.12"
+  ],
+  "SW-WQ-02": "zds-16.12",
+  "BC-5M-05": "yyox-06.2",
+  "BC-7J-01": [
+   "hp-03.2",
+   "hp-03.3",
+   "hp-03.4",
+   "hp-03.5",
+   "hp-03.6",
+   "hp-03.7"
+  ],
+  "BC-7J-02": "hp-03.3",
+  "BC-7J-04-01": "hp-03.3",
+  "BC-7J-04-03": "hp-03.4",
+  "BC-CL-12": [
+   "new-etc-22.4",
+   "new-etc-22.5"
+  ],
+  "BC-GG2-01": [
+   "fan18.1",
+   "fan18.2",
+   "fan18.3",
+   "fan18.4",
+   "fan18.5",
+   "fan18.6",
+   "fan18.7"
+  ],
+  "BC-GG2-02": [
+   "wei19.1",
+   "wei19.2",
+   "wei19.4",
+   "wei19.5",
+   "wei19.7",
+   "wei19.9"
+  ],
+  "BC-IN-01": "hist-05b.1",
+  "BC-SB-01-01": "hp-02.1",
+  "BZ-BY-05-04": "hp-14.3",
+  "BZ-CHIK-05": "new-etc-27.8",
+  "BZ-CHIK-06": "hp-16.7",
+  "BZ-CHIK-07": [
+   "new-uk-05.4",
+   "new-uk-05.6",
+   "hp-15.7"
+  ]
+ },
+ "drop": {
+  "BJ-SA-03": [
+   "hp-07.1"
+  ],
+  "UHG-067-M04": [
+   "hist-01a.0"
+  ],
+  "JQ-SHIN-06": [
+   "zds-06.10",
+   "zds-06.11"
+  ],
+  "JQ-SHIN-14": [
+   "zds-06.10",
+   "zds-06.11"
+  ],
+  "GR-SA-05": [
+   "new-gr-36.1",
+   "new-gr-36.2",
+   "new-gr-36.3"
+  ],
+  "GRG3-001": [
+   "mer-10.4"
+  ],
+  "HUBGR-0066": [
+   "mer-10.2"
+  ],
+  "HUBGR-0082": [
+   "new-gr-31.1",
+   "new-gr-31.2",
+   "new-gr-31.7"
+  ],
+  "HUBGR-0083": [
+   "new-gr-32.1",
+   "new-gr-32.2",
+   "new-gr-32.7"
+  ],
+  "HUBGR-0084": [
+   "new-gr-36.5",
+   "new-gr-36.6"
+  ],
+  "HUBGR-0085": [
+   "new-gr-31.3",
+   "new-gr-31.4",
+   "new-gr-31.5"
+  ],
+  "HUBGR-0103": [
+   "hist-07a.0"
+  ],
+  "HUBGR-0160": [
+   "mer-03.7"
+  ],
+  "BIN-DAM-02": [
+   "hp-12.1"
+  ],
+  "BIN-SA-06": [
+   "hp-12.2"
+  ],
+  "BC-PJ-01": [
+   "hp-04.9"
+  ]
  }
 }
