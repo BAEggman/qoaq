@@ -1,0 +1,772 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>자미두수 명반 보정</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23c92c19%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27%3E%E7%B4%AB%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 차분하고 정확한 작업지 — 신비주의 장식 없이, 근거를 숨기지 않는 도구.
+   IDEA: 명반 용지(命盤紙). 12칸 사각 틀과 가운데 짙은 紫微垣, 붉은 인주 한 점.
+   PICTURE: 입력 옆의 시진 다이얼(보정 방식별로 출생 시각이 어느 시진에 떨어지는지), 마지막엔 12궁 명반 자체.
+   COLOUR+TYPE: 흰 종이, 짙은 자색 면, 인주색 강조, 四化 네 색. 한자·제목 Noto Serif KR, 본문 Noto Sans KR.
+   LAYOUT: 세 단계(입력 → 판별 질문 → 명반)를 한 흐름으로. 넓은 화면은 폼|다이얼 두 칸, 600px 아래는 다이얼 먼저. */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#141019);--ink:light-dark(#1d1626,#efe9f5);--mut:light-dark(#62586d,#a99fb6);--line:light-dark(#ddd5e4,#3a3046);--soft:light-dark(#f5f1f8,#1d1725);--zi:light-dark(#3a1a5c,#2a1446);--zi2:light-dark(#5d3589,#a57ad8);--red:light-dark(#c92c19,#ff6b55);--lu:light-dark(#137a49,#4fd18f);--quan:light-dark(#a34f05,#f2a65a);--ke:light-dark(#1d55b8,#86afff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.hj{font-family:"Noto Serif KR","Noto Serif CJK KR",serif}
+h1,h2{line-height:1.12;text-wrap:balance;margin:0}h3{font-size:19px;margin:0 0 10px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--zi2);outline-offset:2px}
+.btn{min-height:46px;padding:10px 20px;border-radius:10px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:500}
+.btn.pri{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}.btn:disabled{opacity:.55;cursor:default}
+.fine{font-size:13.5px;color:var(--mut);margin:8px 0 0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--zi);color:#fff}
+.top .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
+.top h1{font-size:clamp(32px,5vw,48px);font-weight:900;letter-spacing:-.01em}
+.top h1 .seal{display:inline-grid;place-items:center;width:1.05em;height:1.05em;margin-left:.25em;background:var(--red);color:#fff;font-size:.55em;border-radius:6px;vertical-align:.35em}
+.top p{margin:10px 0 0;max-width:640px;color:#e6dcf1}
+.steps{display:flex;gap:6px;list-style:none;margin:0;padding:0;flex-wrap:wrap}
+.steps button{min-height:44px;padding:8px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:transparent;color:#fff;cursor:pointer}
+.steps button[aria-current=step]{background:#fff;color:#2a1446;font-weight:700}.steps button:disabled{opacity:.45;cursor:default}
+</style>
+<header class="top band">
+  <div class="wrap">
+    <div>
+      <h1>자미두수 명반 보정<span class="seal hj" aria-hidden="true">紫</span></h1>
+      <p>생년월일시를 넣으면 출생 시각 오차와 보정 방식 차이로 갈리는 후보 명반을 모두 만들고, 몇 가지 질문으로 가장 잘 맞는 명반을 고릅니다.</p>
+    </div>
+    <ol class="steps" aria-label="단계">
+      <li><button type="button" data-s="1" aria-current="step">1 입력</button></li>
+      <li><button type="button" data-s="2" disabled>2 판별 질문</button></li>
+      <li><button type="button" data-s="3" disabled>3 명반</button></li>
+    </ol>
+  </div>
+</header>
+
+<style>
+.s1{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:start}
+.form fieldset{border:0;padding:0;margin:0 0 22px}
+.form legend{font-weight:700;margin-bottom:8px;padding:0}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 8px 8px 0}
+.seg input{position:absolute;opacity:0;pointer-events:none}
+.seg label{min-height:44px;min-width:64px;display:grid;place-items:center;padding:0 16px;cursor:pointer}
+.seg input:checked+label{background:var(--zi);color:#fff;font-weight:700}
+.seg input:focus-visible+label{outline:3px solid var(--zi2);outline-offset:-3px}
+.f-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.f-row label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.form input[type=text],.form input[type=time],.form input:not([type]),.form select{min-height:46px;font-size:16px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#y{width:6.5em}#m,#d{width:5.5em}#acc,#city{max-width:100%}#lon,#utc{width:8em}
+.chk{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}.chk input{width:20px;height:20px;accent-color:var(--zi2)}
+.adv{border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:6px 0;margin:0 0 14px}
+.adv summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:500}
+.adv label:not(.chk){display:flex;flex-direction:column;gap:4px;margin:8px 0 12px;font-size:14px;color:var(--mut)}
+.err{color:var(--red);font-weight:500;min-height:1.6em;margin:10px 0 0}
+.dialbox{position:sticky;top:16px;text-align:center}
+.dialbox svg{width:100%;max-width:440px;aspect-ratio:1;display:block;margin:0 auto}
+.dial .sec{fill:var(--zi2);transition:fill-opacity .35s}.dial .sep{stroke:var(--bg);stroke-width:2}
+.dial .br{font:600 23px "Noto Serif KR",serif;fill:var(--mut);text-anchor:middle;dominant-baseline:central}.dial .br.on{fill:#fff}
+.dial .hr{font:15px "Noto Sans KR",sans-serif;fill:var(--mut);text-anchor:middle;dominant-baseline:central}
+.dial .rg{fill:none;stroke-width:7;stroke-linecap:round}
+.dial .c1{font:900 46px "Noto Serif KR",serif;fill:var(--ink);text-anchor:middle}.dial .c2{font:500 17px "Noto Sans KR",sans-serif;fill:var(--mut);text-anchor:middle}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;font-size:14px;margin:6px 0 0}
+.legend span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.legend i{width:18px;height:5px;border-radius:3px;display:inline-block}
+.sjsum{font-size:15px;margin:10px 0 0}.sjsum b{font-family:"Noto Serif KR",serif}
+.notes{list-style:none;padding:0;margin:12px auto 0;max-width:440px;text-align:left;font-size:14px;color:var(--mut)}
+.notes li{padding:6px 0 6px 14px;border-left:3px solid var(--zi2);margin:6px 0;background:var(--soft);border-radius:0 8px 8px 0}
+.sample{font-size:13.5px;color:var(--mut);margin:10px 0 0}
+@media(max-width:860px){.s1{grid-template-columns:minmax(0,1fr)}.dialbox{position:static;order:-1}}
+</style>
+<main>
+<section id="s1" class="band" aria-label="입력">
+  <div class="wrap s1">
+    <form id="f" class="form" novalidate>
+      <fieldset>
+        <legend>성별</legend>
+        <div class="seg"><input type="radio" name="g" id="g-m" value="male"><label for="g-m">남</label><input type="radio" name="g" id="g-f" value="female" checked><label for="g-f">여</label></div>
+      </fieldset>
+      <fieldset>
+        <legend>생년월일</legend>
+        <div class="seg"><input type="radio" name="cal" id="c-s" value="solar" checked><label for="c-s">양력</label><input type="radio" name="cal" id="c-l" value="lunar"><label for="c-l">음력</label></div>
+        <div class="f-row">
+          <label>년<input id="y" inputmode="numeric" maxlength="4" value="1980" autocomplete="off"></label>
+          <label>월<select id="m"></select></label>
+          <label>일<select id="d"></select></label>
+        </div>
+        <label class="chk" id="leapWrap" hidden><input type="checkbox" id="leap">윤달</label>
+      </fieldset>
+      <fieldset>
+        <legend>태어난 시각</legend>
+        <div class="f-row">
+          <label>시각<input type="time" id="t" value="14:40"></label>
+          <label>얼마나 정확한가요<select id="acc">
+            <option value="exact">정확함 (±5분 · 출생 기록)</option>
+            <option value="15">대략 (±15분)</option>
+            <option value="30" selected>대략 (±30분)</option>
+            <option value="60">대략 (±1시간)</option>
+            <option value="am">오전인 것만 앎</option>
+            <option value="pm">오후인 것만 앎</option>
+            <option value="unknown">모름</option>
+          </select></label>
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>태어난 곳</legend>
+        <div class="f-row">
+          <label>지역<select id="city"></select></label>
+          <label id="lonWrap" hidden>경도 (동경 +, 서경 −)<input id="lon" inputmode="decimal" value="127.0"></label>
+          <label id="utcWrap" hidden>UTC 시차 (시간)<input id="utc" inputmode="decimal" value="9"></label>
+        </div>
+        <label class="chk" id="adstWrap" hidden><input type="checkbox" id="adst">그때 그곳은 서머타임 중이었음</label>
+      </fieldset>
+      <details class="adv">
+        <summary>계산 방식 (고급)</summary>
+        <label>시간 보정<select id="mode">
+          <option value="auto">자동 — 세 방식을 모두 후보로</option>
+          <option value="none">표준시 그대로</option>
+          <option value="lmt">경도 보정 (지방평균시)</option>
+          <option value="tst">진태양시 (경도 + 균시차)</option>
+        </select></label>
+        <label>23시~24시 출생<select id="late">
+          <option value="auto">자동 — 다음 날·그날 모두 후보로</option>
+          <option value="forward">다음 날 子時로 (子初換日)</option>
+          <option value="current">그날 子時로 (夜子時)</option>
+        </select></label>
+        <label>윤달 출생<select id="leapRule">
+          <option value="auto">자동 — 두 방식 모두 후보로</option>
+          <option value="split">15일까지 그달, 16일부터 다음 달</option>
+          <option value="current">윤달 전체를 그달로</option>
+        </select></label>
+        <label class="chk"><input type="checkbox" id="dst" checked>한국 서머타임 기간이면 1시간 빼기</label>
+        <label class="chk"><input type="checkbox" id="leak" checked>기록 시각이 틀렸을 가능성도 검사 (앞뒤 시진 포함)</label>
+      </details>
+      <label class="chk"><input type="checkbox" id="remember">이 기기에 입력값 기억</label>
+      <p><button class="btn pri" id="go" type="submit" disabled>계산 엔진 불러오는 중…</button></p>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <div class="dialbox">
+      <svg id="dial" class="dial" viewBox="0 0 400 400" role="img" aria-label="시진 다이얼"><text x="200" y="200" class="c2">시진 다이얼 불러오는 중…</text></svg>
+      <div class="legend" id="legend"></div>
+      <p class="sjsum" id="sjsum"></p>
+      <ul class="notes" id="notes"></ul>
+      <p class="sample" id="sampleNote">예시 값(1980년 3월 15일 14:40, 서울)이 들어 있습니다. 본인 정보로 바꿔 주세요.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.q2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:start}
+.qcard{border:1px solid var(--line);border-radius:18px;padding:clamp(18px,3vw,34px)}
+.qmeta{font-size:14px;color:var(--mut);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.qcard h2{font-size:clamp(24px,3vw,32px);margin:10px 0 6px}.qcard .sub{color:var(--mut);margin:0 0 14px}
+.opt{display:flex;gap:12px;align-items:center;width:100%;text-align:left;min-height:52px;padding:12px 16px;margin:10px 0;border:1px solid var(--line);border-radius:12px;background:var(--soft);cursor:pointer}
+.opt:hover{border-color:var(--zi2)}.opt kbd{flex:none;width:28px;height:28px;display:grid;place-items:center;border-radius:8px;background:var(--bg);border:1px solid var(--line);font:500 14px "Noto Sans KR",sans-serif}
+.qfoot{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.cands{border-top:3px solid var(--zi)}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;margin:14px 0}
+.bar .lb{font-size:15px}.bar .lb b{font-family:"Noto Serif KR",serif;font-size:17px;margin-right:6px}
+.bar .pc{font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar .bt{grid-column:1/-1;height:10px;background:var(--soft);border-radius:6px;overflow:hidden}
+.bar .bt i{display:block;height:100%;background:var(--zi2);border-radius:6px;transition:width .4s}.bar.top .bt i{background:var(--red)}
+.done h2{color:var(--zi2)}
+@media(max-width:860px){.q2{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section id="s2" class="band" aria-label="판별 질문" hidden>
+  <div class="wrap q2">
+    <div class="qcard" id="qcard"></div>
+    <aside class="cands">
+      <h3 style="margin-top:14px">후보 명반 적합도</h3>
+      <div id="bars"></div>
+      <p class="fine">적합도는 통계로 검증된 확률이 아닙니다. 출생 시각 범위에서 나온 시작 비율에, 미리 고정한 전통 해석 채점표로 답을 반영한 상대 비율입니다.</p>
+    </aside>
+  </div>
+</section>
+
+<style>
+.rhead{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:16px}
+.rhead h2{font-size:clamp(26px,3.6vw,40px)}.rhead .lead{color:var(--mut);margin:6px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:44px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;white-space:nowrap}
+.chip b{font-family:"Noto Serif KR",serif}.chip[aria-pressed=true]{background:var(--zi);border-color:var(--zi);color:#fff}
+.tools{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin:0 0 12px}
+.chart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-auto-rows:minmax(150px,auto);border:2px solid var(--ink);border-radius:6px;overflow:hidden}
+.cell{display:flex;flex-direction:column;gap:3px;text-align:left;padding:8px 9px;border:0;border-right:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg);cursor:pointer;position:relative}
+.cell.sf{background:color-mix(in srgb,var(--zi2) 9%,var(--bg))}.cell.self{background:color-mix(in srgb,var(--zi2) 20%,var(--bg))}
+.cell .ph{display:flex;justify-content:space-between;gap:4px;font-size:13.5px;color:var(--mut)}
+.cell .ph b{color:var(--ink);font-family:"Noto Serif KR",serif;font-size:15px}.cell.ming .ph b{color:var(--red)}
+.cell .shen{font-style:normal;font-size:13px;color:#fff;background:var(--zi2);border-radius:4px;padding:0 4px;margin-left:4px}
+.mj{display:flex;flex-wrap:wrap;gap:0 8px}.st{white-space:nowrap;font-size:18px}.st b{font-family:"Noto Serif KR",serif;font-weight:700}
+.st i{font-style:normal;font-size:13px;color:var(--mut);margin-left:1px}.empty{color:var(--mut);font-size:14px}
+.mu{font-style:normal;font-size:13px;color:#fff;border-radius:4px;padding:0 4px;margin-left:3px;vertical-align:2px}
+.mu.lu{background:var(--lu)}.mu.quan{background:var(--quan)}.mu.ke{background:var(--ke)}.mu.ji{background:var(--red)}
+.mn{display:flex;flex-wrap:wrap;gap:0 7px;font-size:14.5px}.mn .good{color:var(--ke)}.mn .bad{color:var(--red)}.mn .lm{color:var(--lu)}
+.aj{font-size:13px;color:var(--mut);line-height:1.4}
+.ft{margin-top:auto;display:flex;justify-content:space-between;gap:4px;font-size:13px;color:var(--mut);font-variant-numeric:tabular-nums}
+.ft .tag{color:var(--zi2);font-weight:700}
+.center{grid-row:2/4;grid-column:2/4;background:var(--zi);color:#fff;padding:clamp(10px,2vw,20px);display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);border-bottom:1px solid var(--line)}
+.center .k{font:900 clamp(24px,3.4vw,38px)/1.1 "Noto Serif KR",serif}.center dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;font-size:14px}
+.center dt{color:#cdbfe0}.center dd{margin:0}.center .mrow{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:14px;margin-top:auto}
+.center .mrow .hj{font-size:15px}
+.rgrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);margin-top:28px}
+.facts{margin:0 0 18px;padding:0;list-style:none}.facts li{padding:8px 0;border-bottom:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--mut);font-size:13.5px}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.why{display:block;font-size:13px;color:var(--mut)}
+#out{width:100%;min-height:220px;font:13.5px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
+.rule h4{margin:18px 0 4px;font-size:16px}.rule ol{margin:4px 0 0;padding-left:20px;font-size:14px}.rule li{margin:6px 0}.rule li div{color:var(--mut)}
+.ai{margin-top:32px;border:1px solid var(--line);border-top:4px solid var(--zi);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.aihead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}.aihead h3{margin:0}
+.aiform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 18px;margin:14px 0}
+.aiform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.aiform input,.aiform select,.aiform textarea{min-height:46px;font-size:16px;font-family:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.aiform textarea{min-height:88px;resize:vertical}.aiform .wide{grid-column:1/-1}
+.aistat{font-weight:500;color:var(--zi2);min-height:1.6em;margin:8px 0}.aistat.err{color:var(--red)}
+.aiout{max-width:900px;line-height:1.75}.aiout h3{font-size:22px;margin:28px 0 8px}.aiout h4{font-size:18px;margin:22px 0 6px}.aiout h5{font-size:16px;margin:18px 0 4px}
+.aiout .scroll{margin:10px 0}.aiout table{font-size:14.5px;min-width:480px}.aiout td,.aiout th{border:1px solid var(--line);padding:6px 8px}.aiout th{background:var(--soft);color:var(--ink)}
+.aiout blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--zi2);background:var(--soft)}.aiout code{background:var(--soft);padding:0 4px;border-radius:4px}
+details.rb{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}details.rb summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
+@media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.chart{grid-auto-rows:minmax(118px,auto)}.cell{padding:5px}.st{font-size:15.5px}.mn{font-size:13px;gap:0 4px}.cell .ph{font-size:13px}.cell .ph b{font-size:13.5px}.center dl,.center .mrow{font-size:13px}
+ table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<section id="s3" class="band" aria-label="명반" hidden>
+  <div class="wrap">
+    <div class="rhead">
+      <div><h2 id="rtitle"></h2><p class="lead" id="rlead"></p></div>
+      <div class="chips" id="chips"></div>
+    </div>
+    <div class="tools">
+      <div class="seg" style="margin:0"><input type="radio" name="sc" id="sc-h" value="h" checked><label for="sc-h">한자</label><input type="radio" name="sc" id="sc-k" value="k"><label for="sc-k">한글</label></div>
+      <label class="chk"><input type="checkbox" id="adjT">잡성 표시</label>
+      <span class="fine" style="margin:0">궁을 누르면 그 궁의 三方四正이 표시됩니다.</span>
+    </div>
+    <div class="chart" id="chart"></div>
+    <div class="rgrid">
+      <div>
+        <h3>이 명반이 나온 경로</h3>
+        <ul class="facts" id="facts"></ul>
+        <h3>판별 질문 채점 기록</h3>
+        <div id="record"></div>
+      </div>
+      <div>
+        <h3>내보내기</h3>
+        <div class="btns">
+          <button class="btn pri" type="button" id="cpText">프로젝트 입력 양식 복사</button>
+          <button class="btn" type="button" id="cpJson">JSON 복사</button>
+          <button class="btn" type="button" id="restart">처음부터</button>
+        </div>
+        <p class="fine" id="cpMsg" role="status"></p>
+        <textarea id="out" readonly aria-label="내보낼 텍스트"></textarea>
+      </div>
+    </div>
+    <section class="ai" id="ai" hidden aria-label="AI 해석">
+      <div class="aihead"><h3>AI 해석 <span class="fine">· Claude</span></h3><p class="fine" id="aiLeft" style="margin:0"></p></div>
+      <div class="aiform">
+        <label>분량<select id="aiMode"><option value="QUICK">짧게 — 핵심만</option><option value="STANDARD" selected>보통 — 10단계</option><option value="DEEP">깊게 — 근거 자세히</option></select></label>
+        <label>특히 궁금한 영역<select id="aiFocus"><option>전체</option><option>직업</option><option>사업</option><option>돈</option><option>연애</option><option>관계</option><option>건강·생활</option><option>기타</option></select></label>
+        <label>현재 직업·학업 상태 (선택)<input id="aiStatus" maxlength="200" autocomplete="off"></label>
+        <label>피하고 싶은 해석 방식 (선택)<input id="aiAvoid" maxlength="200" autocomplete="off"></label>
+        <label class="wide">현재 고민 (선택)<textarea id="aiConcern" maxlength="600"></textarea></label>
+        <label id="aiCodeWrap" hidden>초대 코드<input id="aiCode" maxlength="100" autocomplete="off"></label>
+      </div>
+      <div class="btns"><button class="btn pri" type="button" id="aiGo">AI 해석 받기</button><button class="btn" type="button" id="aiStop" hidden>중지</button><button class="btn" type="button" id="aiCopy" hidden>해석 복사</button></div>
+      <p class="fine">요청하면 지금 보고 있는 명반의 배치·나이와 위에 적은 내용이 해석 서버를 거쳐 Anthropic Claude API로 전송됩니다. 생년월일과 출생 시각은 보내지 않습니다.</p>
+      <p class="aistat" id="aiStat" role="status"></p>
+      <article class="aiout" id="aiOut"></article>
+    </section>
+    <details class="rb"><summary>채점표 전체 보기 (질문보다 먼저 고정된 기준)</summary><div class="rule" id="rulebook"></div></details>
+  </div>
+</section>
+</main>
+
+<style>
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p{margin:6px 0;max-width:820px}footer a{color:var(--zi2)}
+</style>
+<footer class="band">
+  <div class="wrap">
+    <p>이 결과는 전통 자미두수 체계에 따른 참고 자료이며, 검증된 예측·의학적 진단·법률·투자 조언이 아닙니다. 병원 출생 기록처럼 확실한 시각이 있으면 그것이 판별 질문보다 우선합니다.</p>
+    <p>명반 계산은 이 브라우저 안에서만 이루어집니다. AI 해석을 요청할 때만 명반 배치와 나이가 해석 서버로 전송됩니다. 명반 배치: <a href="https://github.com/SylarLong/iztro">iztro</a> (MIT) · 음력: 한국천문연구원 기준 <a href="https://github.com/usingsky/korean_lunar_calendar_js">korean-lunar-calendar</a> (MIT) · 한국 표준시·서머타임 이력: tz database.</p>
+  </div>
+</footer>
+
+<script src="vendor/zw-lib.js"></script>
+<script src="engine.js"></script>
+<script src="kb.js"></script>
+<script src="dict.js"></script>
+<script src="api-config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var E = window.ZWE, QZ = window.ZWQ, DICT = window.ZWDICT || {};
+  var $ = function (s) { return document.querySelector(s); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var pct = function (v) { return v >= 0.995 ? '99%' : v < 0.01 ? '1% 미만' : Math.round(v * 100) + '%'; };
+  var S = { gen: null, sess: null, force: false, sel: 0, pal: null, hanja: true, adj: false, inp: null, step: 1 };
+  var QMAP = {}; QZ.Q.forEach(function (q) { QMAP[q.id] = q; });
+  var MU = { 祿: 'lu', 權: 'quan', 科: 'ke', 忌: 'ji' };
+  var GOOD = ['左輔', '右弼', '文昌', '文曲', '天魁', '天鉞'], BAD = ['擎羊', '陀羅', '火星', '鈴星', '地空', '地劫'], LM = ['祿存', '天馬'];
+  var SH = { 命宮: '命宮', 兄弟: '兄弟', 夫妻: '夫妻', 子女: '子女', 財帛: '財帛', 疾厄: '疾厄', 遷移: '遷移', 僕役: '交友', 官祿: '官祿', 田宅: '田宅', 福德: '福德', 父母: '父母' };
+  var SK = { 命宮: '명궁', 兄弟: '형제', 夫妻: '부처', 子女: '자녀', 財帛: '재백', 疾厄: '질액', 遷移: '천이', 僕役: '교우', 官祿: '관록', 田宅: '전택', 福德: '복덕', 父母: '부모' };
+  var POS = { 巳: [1, 1], 午: [1, 2], 未: [1, 3], 申: [1, 4], 辰: [2, 1], 酉: [2, 4], 卯: [3, 1], 戌: [3, 4], 寅: [4, 1], 丑: [4, 2], 子: [4, 3], 亥: [4, 4] };
+  var MODE_COL = { none: 'var(--zi2)', lmt: 'var(--red)', tst: 'var(--ke)' };
+  var nm = function (n) { return S.hanja ? n : (DICT[n] || n); };
+  var pn = function (name) { return S.hanja ? SH[name] : SK[name]; };
+  var sjName = function (i) { return S.hanja ? E.BR[i] + '時' : E.BR_KO[i] + '시'; };
+
+  /* ---------- 폼 ---------- */
+  var f = $('#f');
+  $('#city').innerHTML = E.CITIES.map(function (c) { return '<option value="' + c[0] + '">' + esc(c[1]) + '</option>'; }).join('') +
+    '<option value="custom">국내 다른 곳 (경도 입력)</option><option value="abroad">해외</option>';
+  $('#m').innerHTML = Array.from({ length: 12 }, function (_, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + '</option>'; }).join('');
+  $('#m').value = '3';
+  function radio(name) { var el = f.querySelector('input[name=' + name + ']:checked'); return el ? el.value : ''; }
+  function fillDays() {
+    var y = +$('#y').value || 2000, m = +$('#m').value || 1, cur = +$('#d').value || 15;
+    var n = radio('cal') === 'lunar' ? 30 : new Date(Date.UTC(y, m, 0)).getUTCDate();
+    $('#d').innerHTML = Array.from({ length: n }, function (_, i) { return '<option value="' + (i + 1) + '">' + (i + 1) + '</option>'; }).join('');
+    $('#d').value = String(Math.min(cur, n));
+  }
+  fillDays(); $('#d').value = '15';
+  function syncVis() {
+    var city = $('#city').value, cal = radio('cal'), acc = $('#acc').value;
+    $('#leapWrap').hidden = cal !== 'lunar';
+    $('#lonWrap').hidden = !(city === 'custom' || city === 'abroad');
+    $('#utcWrap').hidden = $('#adstWrap').hidden = city !== 'abroad';
+    $('#t').disabled = acc === 'unknown' || acc === 'am' || acc === 'pm';
+  }
+
+  function formState() {
+    var o = {}; ['y', 'm', 'd', 't', 'acc', 'city', 'lon', 'utc', 'mode', 'late', 'leapRule'].forEach(function (k) { o[k] = $('#' + k).value; });
+    ['leap', 'adst', 'dst', 'leak'].forEach(function (k) { o[k] = $('#' + k).checked; });
+    o.g = radio('g'); o.cal = radio('cal'); return o;
+  }
+  function setState(o) {
+    if (o.g) $('#g-' + (o.g === 'male' ? 'm' : 'f')).checked = true;
+    if (o.cal) $(o.cal === 'lunar' ? '#c-l' : '#c-s').checked = true;
+    ['y', 'm', 't', 'acc', 'city', 'lon', 'utc', 'mode', 'late', 'leapRule'].forEach(function (k) { if (o[k] != null && o[k] !== '') $('#' + k).value = o[k]; });
+    fillDays(); if (o.d) $('#d').value = o.d;
+    ['leap', 'adst', 'dst', 'leak'].forEach(function (k) { if (o[k] != null) $('#' + k).checked = !!o[k]; });
+    syncVis();
+  }
+
+  function readInput() {
+    var acc = $('#acc').value, tv = $('#t').value, time = null;
+    if (tv) time = (+tv.slice(0, 2)) * 60 + (+tv.slice(3, 5));
+    if ((acc === 'exact' || acc === '15' || acc === '30' || acc === '60') && time == null) return { error: '시각을 넣거나, 정확도를 "모름"으로 바꿔 주세요.' };
+    var y = parseInt($('#y').value, 10);
+    if (!(y >= 1900 && y <= 2049)) return { error: '1900~2049년 사이의 연도를 넣어 주세요.' };
+    var city = $('#city').value, place, cityName;
+    if (city === 'custom' || city === 'abroad') {
+      var lon = parseFloat($('#lon').value);
+      if (!(lon >= -180 && lon <= 180)) return { error: '경도를 −180~180 사이 숫자로 넣어 주세요.' };
+      if (city === 'abroad') {
+        var utc = parseFloat($('#utc').value);
+        if (!(utc >= -12 && utc <= 14)) return { error: 'UTC 시차를 −12~14 사이로 넣어 주세요.' };
+        place = { kind: 'custom', lon: lon, utc: utc, dst: $('#adst').checked }; cityName = '해외(경도 ' + lon + ', UTC' + (utc >= 0 ? '+' : '') + utc + ')';
+      } else { place = { kind: 'kr', lon: lon }; cityName = '국내(경도 ' + lon + ')'; }
+    } else {
+      var c = E.CITIES.filter(function (x) { return x[0] === city; })[0];
+      place = { kind: 'kr', lon: c[2] }; cityName = c[1];
+    }
+    return {
+      cal: radio('cal'), y: y, m: +$('#m').value, d: +$('#d').value, leap: radio('cal') === 'lunar' && $('#leap').checked,
+      time: (acc === 'am' || acc === 'pm' || acc === 'unknown') ? null : time, timeText: tv, acc: acc, place: place, cityName: cityName,
+      gender: radio('g'), mode: $('#mode').value, lateZi: $('#late').value, leapRule: $('#leapRule').value,
+      dstAuto: $('#dst').checked, leak: $('#leak').checked
+    };
+  }
+
+  /* ---------- 시진 다이얼 ---------- */
+  var CX = 200;
+  function ang(min) { return (min / 1440) * 2 * Math.PI - Math.PI / 2; }
+  function P(r, a) { return (CX + r * Math.cos(a)).toFixed(2) + ' ' + (CX + r * Math.sin(a)).toFixed(2); }
+  function sector(r1, r2, m1, m2) {
+    var a1 = ang(m1), a2 = ang(m2), lg = (m2 - m1) > 720 ? 1 : 0;
+    return 'M' + P(r2, a1) + 'A' + r2 + ' ' + r2 + ' 0 ' + lg + ' 1 ' + P(r2, a2) + 'L' + P(r1, a2) + 'A' + r1 + ' ' + r1 + ' 0 ' + lg + ' 0 ' + P(r1, a1) + 'Z';
+  }
+  function arcPath(r, m1, m2) {
+    if (m2 - m1 >= 1439) return 'M' + P(r, ang(0)) + 'A' + r + ' ' + r + ' 0 1 1 ' + P(r, ang(720)) + 'A' + r + ' ' + r + ' 0 1 1 ' + P(r, ang(1439.9));
+    return 'M' + P(r, ang(m1)) + 'A' + r + ' ' + r + ' 0 ' + ((m2 - m1) > 720 ? 1 : 0) + ' 1 ' + P(r, ang(m2));
+  }
+  function drawDial(td, inp) {
+    var mx = Math.max.apply(null, td.bySj) || 1, s = '', i;
+    for (i = 0; i < 12; i++) {
+      var v = td.bySj[i], op = v > 0.0005 ? 0.12 + 0.88 * v / mx : 0.05;
+      s += '<path class="sec" d="' + sector(138, 192, i * 120 - 60, i * 120 + 60) + '" style="fill-opacity:' + op.toFixed(3) + '"></path>';
+      s += '<line class="sep" x1="' + P(138, ang(i * 120 - 60)).split(' ')[0] + '" y1="' + P(138, ang(i * 120 - 60)).split(' ')[1] + '" x2="' + P(192, ang(i * 120 - 60)).split(' ')[0] + '" y2="' + P(192, ang(i * 120 - 60)).split(' ')[1] + '"></line>';
+      var xy = P(165, ang(i * 120)).split(' ');
+      s += '<text class="br' + (op > 0.5 ? ' on' : '') + '" x="' + xy[0] + '" y="' + xy[1] + '">' + E.BR[i] + '</text>';
+    }
+    [0, 6, 12, 18].forEach(function (h) { var q = P(124, ang(h * 60)).split(' '); s += '<text class="hr" x="' + q[0] + '" y="' + q[1] + '">' + h + '시</text>'; });
+    var W = td.W, rings = [['clock', 108, 'var(--ink)', 0]], lg = [];
+    Object.keys(td.wt.mode).forEach(function (m, k) { rings.push([m, 94 - k * 13, MODE_COL[m], td.offs[m] || 0]); });
+    rings.forEach(function (r) {
+      var m1 = W.lo + r[3], m2 = W.hi + r[3];
+      s += '<path class="rg" d="' + arcPath(r[1], m1, m2) + '" stroke="' + r[2] + '"' + (r[0] === 'clock' ? ' stroke-dasharray="2 9" stroke-width="5"' : '') + '></path>';
+    });
+    var top = td.bySj.indexOf(mx);
+    s += '<text class="c1" x="200" y="196">' + sjName(top) + '</text><text class="c2" x="200" y="226">가장 유력 ' + pct(mx) + '</text>';
+    $('#dial').innerHTML = s;
+    var off = function (m) { var o = Math.round(td.offs[m] || 0); return o === 0 ? '' : ' ' + (o > 0 ? '+' : '−') + Math.abs(o) + '분'; };
+    var span = inp.acc === 'unknown' ? '하루 전체' : inp.acc === 'am' ? '오전' : inp.acc === 'pm' ? '오후' : E.hm(W.lo) + '–' + E.hm(W.hi);
+    lg.push('<span><i style="background:var(--ink);opacity:.6"></i>입력 시각 ' + span + '</span>');
+    Object.keys(td.wt.mode).forEach(function (m) { lg.push('<span><i style="background:' + MODE_COL[m] + '"></i>' + E.MODES[m] + off(m) + '</span>'); });
+    $('#legend').innerHTML = lg.join('');
+    var order = td.bySj.map(function (v, i) { return [i, v]; }).filter(function (x) { return x[1] >= 0.01; }).sort(function (a, b) { return b[1] - a[1]; });
+    $('#sjsum').innerHTML = '후보 시진: ' + order.map(function (x) { return '<b>' + sjName(x[0]) + '</b> ' + pct(x[1]); }).join(' · ');
+  }
+  function drawNotes(td, inp) {
+    var n = [], L = E.s2l(td.sd.y, td.sd.m, td.sd.d);
+    if (td.notes.dst) n.push('서머타임 기간 출생입니다. 입력 시각에서 1시간을 빼고 계산합니다.');
+    if (td.notes.std830) n.push('이 시기 한국 표준시는 UTC+8:30이었습니다. 경도 보정 폭이 30분이 아니라 몇 분에 그칩니다.');
+    if (td.notes.lmt1908) n.push('1908년 4월 이전은 서울 지방시를 기준으로 계산합니다.');
+    if (td.notes.lateZi) n.push('23시대가 걸려 있습니다. 날짜를 다음 날로 넘기는 방식과 그날로 두는 방식을 모두 후보로 둡니다.');
+    if (L && L.leap) n.push('윤' + L.m + '월 출생입니다. 15일 기준으로 나누는 방식과 윤달 전체를 그달로 보는 방식을 모두 후보로 둡니다.');
+    if (inp.cal === 'solar' && L) n.push('음력으로는 ' + L.y + '년 ' + (L.leap ? '윤' : '') + L.m + '월 ' + L.d + '일입니다 (한국천문연구원 기준).');
+    if (inp.cal === 'lunar') n.push('양력으로는 ' + E.ymd(td.sd) + '입니다.');
+    if (inp.acc === 'unknown') n.push('시각을 모르면 후보가 12개 이상이라, 질문만으로는 좁히기 어렵습니다. 대략이라도 알면 넣어 주세요.');
+    $('#notes').innerHTML = n.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+  }
+  var tmr = 0;
+  function preview() {
+    clearTimeout(tmr);
+    tmr = setTimeout(function () {
+      syncVis();
+      var inp = readInput();
+      if (inp.error) { $('#err').textContent = inp.error; return; }
+      var td = E.timeDist(inp);
+      if (td.error) { $('#err').textContent = td.error; return; }
+      $('#err').textContent = '';
+      drawDial(td, inp); drawNotes(td, inp);
+    }, 120);
+  }
+
+  /* ---------- 단계 이동 ---------- */
+  function show(n) {
+    S.step = n;
+    [1, 2, 3].forEach(function (k) { $('#s' + k).hidden = k !== n; });
+    document.querySelectorAll('.steps button').forEach(function (b) {
+      var k = +b.dataset.s;
+      b.toggleAttribute('aria-current', k === n); if (k === n) b.setAttribute('aria-current', 'step');
+      b.disabled = !(k === 1 || (k === 2 && S.gen && S.gen.list.length > 1) || (k === 3 && S.gen));
+    });
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var tgt = n === 1 ? document.body : $('#s' + n);
+    if (window.scrollY > tgt.offsetTop) window.scrollTo({ top: tgt.offsetTop, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  document.querySelectorAll('.steps button').forEach(function (b) { b.addEventListener('click', function () { if (+b.dataset.s === 3) S.sel = topIdx(); show(+b.dataset.s); if (+b.dataset.s === 2) renderQ(); if (+b.dataset.s === 3) renderResult(); }); });
+
+  /* ---------- 2단계: 질문 ---------- */
+  function topIdx() { var p = S.sess.post(); return p.indexOf(Math.max.apply(null, p)); }
+  function candLine(c) { var ch = c.chart, m = ch.pal[ch.mingI]; return '<b>' + sjName(ch.ti) + '</b>명궁 ' + E.BR[ch.mingI] + ' <span class="hj">' + (m.majors.length ? m.majors.map(function (s) { return nm(s.n); }).join('·') : '공궁') + '</span> · 身 ' + esc(pn(ch.shenName)); }
+  function renderBars(post) {
+    var rows = S.gen.list.map(function (c, i) { return [c, post[i]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var shown = rows.slice(0, 6), rest = rows.slice(6), h = '';
+    shown.forEach(function (r, k) { h += '<div class="bar' + (k === 0 ? ' top' : '') + '"><span class="lb">' + candLine(r[0]) + '</span><span class="pc">' + pct(r[1]) + '</span><span class="bt"><i style="width:' + (r[1] * 100).toFixed(1) + '%"></i></span></div>'; });
+    if (rest.length) h += '<p class="fine">그 밖에 ' + rest.length + '개 후보, 합계 ' + pct(rest.reduce(function (a, r) { return a + r[1]; }, 0)) + '</p>';
+    $('#bars').innerHTML = h;
+  }
+  function renderQ() {
+    var nx = S.sess.next(), post = nx.post, h, n = S.sess.ans.length;
+    renderBars(post);
+    var back = n ? '<button class="btn" type="button" data-act="undo">이전 질문으로</button>' : '';
+    if (n === 0 && nx.top >= 0.9 && !S.force) {
+      h = '<div class="done"><p class="qmeta"><span>판별 전</span></p><h2>입력 시각만으로 한 명반이 ' + pct(nx.top) + '입니다</h2><p class="sub">출생 기록이 확실하면 바로 보셔도 됩니다. 집안에서 전해 들은 시각이라면 질문으로 앞뒤 시진과 비교해 보세요.</p>' +
+        '<div class="qfoot"><button class="btn pri" type="button" data-act="result">명반 바로 보기</button>' + (nx.q ? '<button class="btn" type="button" data-act="more">질문으로 확인하기</button>' : '') + '</div></div>';
+    } else if (!nx.q || (nx.enough && !S.force)) {
+      h = '<div class="done"><p class="qmeta"><span>질문 ' + n + '개 답함</span></p><h2>' + (nx.q ? '후보가 충분히 가려졌습니다' : '더 물어볼 질문이 없습니다') + '</h2><p class="sub">가장 잘 맞는 후보의 적합도는 ' + pct(nx.top) + '입니다.' + (nx.q ? '' : ' 남은 질문으로는 후보 사이에 차이가 나지 않습니다.') + '</p>' +
+        '<div class="qfoot"><button class="btn pri" type="button" data-act="result">명반 보기</button>' + (nx.q ? '<button class="btn" type="button" data-act="more">질문 더 하기</button>' : '') + back + '</div></div>';
+    } else {
+      var q = nx.q;
+      h = '<p class="qmeta"><span>질문 ' + (n + 1) + ' · ' + esc(q.topic) + '</span><span>숫자 키로도 답할 수 있습니다</span></p><h2>' + esc(q.title) + '</h2><p class="sub">' + esc(q.sub) + '</p>' +
+        q.opts.map(function (o, i) { return '<button class="opt" type="button" data-a="' + i + '"><kbd>' + (i + 1) + '</kbd><span>' + esc(o.text) + '</span></button>'; }).join('') +
+        '<div class="qfoot"><button class="btn" type="button" data-a="-1">' + esc(q.skip || '모르겠다 · 건너뛰기') + '</button>' + back + '<button class="btn" type="button" data-act="result">지금 결과 보기</button></div>';
+      S.curQ = q;
+    }
+    if (!(nx.q && !(nx.enough && !S.force) && !(n === 0 && nx.top >= 0.9 && !S.force))) S.curQ = null;
+    $('#qcard').innerHTML = h;
+  }
+  $('#qcard').addEventListener('click', function (e) {
+    var b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.a != null && S.curQ) { S.sess.answer(S.curQ.id, +b.dataset.a); renderQ(); return; }
+    var act = b.dataset.act;
+    if (act === 'undo') { S.sess.undo(); renderQ(); }
+    else if (act === 'more') { S.force = true; renderQ(); }
+    else if (act === 'result') { S.sel = topIdx(); S.pal = null; show(3); renderResult(); }
+  });
+  document.addEventListener('keydown', function (e) {
+    if (S.step !== 2 || e.altKey || e.ctrlKey || e.metaKey || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+    if (S.curQ && /^[1-6]$/.test(e.key) && +e.key <= S.curQ.opts.length) { S.sess.answer(S.curQ.id, +e.key - 1); renderQ(); }
+    else if (S.curQ && e.key === '0') { S.sess.answer(S.curQ.id, -1); renderQ(); }
+    else if (e.key === 'Backspace' && S.sess.ans.length) { e.preventDefault(); S.sess.undo(); renderQ(); }
+  });
+
+  /* ---------- 3단계: 명반 ---------- */
+  function starHTML(s) {
+    return '<span class="st"><b>' + esc(nm(s.n)) + '</b>' + (s.b ? '<i>' + esc(nm(s.b)) + '</i>' : '') + (s.m ? '<em class="mu ' + MU[s.m] + '">' + esc(nm(s.m)) + '</em>' : '') + '</span>';
+  }
+  function minorHTML(s) {
+    var cl = GOOD.indexOf(s.n) >= 0 ? 'good' : BAD.indexOf(s.n) >= 0 ? 'bad' : LM.indexOf(s.n) >= 0 ? 'lm' : '';
+    return '<span class="' + cl + '">' + esc(nm(s.n)) + (s.m ? '<em class="mu ' + MU[s.m] + '">' + esc(nm(s.m)) + '</em>' : '') + '</span>';
+  }
+  function modeText(ps) {
+    return ps.mode.map(function (x) { return E.MODES[x[0]] + ' ' + pct(x[1]); }).join(' · ');
+  }
+  function renderChart(c, fit) {
+    var ch = c.chart, sel = S.pal == null ? ch.mingI : S.pal, sf = [sel, (sel + 6) % 12, (sel + 4) % 12, (sel + 8) % 12];
+    var tagOf = function (i) { return i === sel ? '本' : i === sf[1] ? '對' : (i === sf[2] || i === sf[3]) ? '合' : ''; };
+    var h = ch.pal.map(function (p) {
+      var rc = POS[p.br];
+      return '<button type="button" class="cell' + (p.i === sel ? ' self' : sf.indexOf(p.i) >= 0 ? ' sf' : '') + (p.i === ch.mingI ? ' ming' : '') + '" style="grid-row:' + rc[0] + ';grid-column:' + rc[1] + '" data-i="' + p.i + '" aria-pressed="' + (p.i === sel) + '">' +
+        '<span class="ph"><span><b>' + esc(pn(p.name)) + '</b>' + (p.shen ? '<em class="shen">' + (S.hanja ? '身' : '신') + '</em>' : '') + '</span><span class="hj">' + esc(nm(p.stem) + nm(p.br)) + '</span></span>' +
+        '<span class="mj">' + (p.majors.length ? p.majors.map(starHTML).join('') : '<span class="empty">공궁</span>') + '</span>' +
+        '<span class="mn">' + p.minors.map(minorHTML).join('') + '</span>' +
+        (S.adj ? '<span class="aj">' + p.adj.map(function (n) { return esc(nm(n)); }).join(' ') + '</span>' : '') +
+        '<span class="ft"><span>' + (p.dec ? p.dec[0] + '–' + p.dec[1] : '') + '</span><span class="tag hj">' + tagOf(p.i) + '</span></span></button>';
+    }).join('');
+    var r = c.rep, mut = ['祿', '權', '科', '忌'].map(function (k) { var m = ch.mut[k]; return m ? '<span><em class="mu ' + MU[k] + '">' + esc(nm(k)) + '</em> <span class="hj">' + esc(nm(m.star)) + '</span></span>' : ''; }).join('');
+    h += '<div class="center"><div class="k">' + esc(sjName(ch.ti)) + ' · ' + esc(nm(ch.five)) + '</div><dl>' +
+      '<dt>성별</dt><dd>' + (ch.gender === 'male' ? '남' : '여') + '</dd>' +
+      '<dt>양력</dt><dd>' + E.ymd(S.gen.td.sd) + (S.inp.timeText && S.inp.time != null ? ' ' + esc(S.inp.timeText) : '') + '</dd>' +
+      '<dt>음력</dt><dd>' + ch.Y + '. ' + (r.lunar.leap ? '윤' : '') + r.lunar.m + '. ' + ch.D + (r.Meff !== r.lunar.m ? ' (' + r.Meff + '월로 계산)' : '') + '</dd>' +
+      '<dt>생년</dt><dd class="hj">' + esc(nm(ch.yearGZ.charAt(0)) + nm(ch.yearGZ.charAt(1))) + '</dd>' +
+      '<dt>' + (S.hanja ? '命主·身主' : '명주·신주') + '</dt><dd class="hj">' + esc(nm(ch.soul)) + ' · ' + esc(nm(ch.body)) + '</dd>' +
+      '<dt>적합도</dt><dd>' + pct(fit) + '</dd></dl><div class="mrow">' + mut + '</div></div>';
+    $('#chart').innerHTML = h;
+  }
+  function curDec(ch, age) { return age ? ch.pal.filter(function (p) { return p.dec && age >= p.dec[0] && age <= p.dec[1]; })[0] || null : null; }
+  function renderResult() {
+    var post = S.sess.post(), order = S.gen.list.map(function (c, i) { return [i, post[i]]; }).sort(function (a, b) { return b[1] - a[1]; });
+    var c = S.gen.list[S.sel], fit = post[S.sel], isTop = order[0][0] === S.sel, ch = c.chart, m = ch.pal[ch.mingI];
+    $('#rtitle').innerHTML = (isTop ? '가장 잘 맞는 명반 — ' : '후보 명반 — ') + '<span class="hj">' + esc(sjName(ch.ti)) + '</span>';
+    $('#rlead').textContent = '명궁 ' + E.BR[ch.mingI] + ' ' + (m.majors.length ? m.majors.map(function (s) { return nm(s.n); }).join('·') : '공궁') + ' · 身宮 ' + pn(ch.shenName) + ' · 적합도 ' + pct(fit) + (S.gen.list.length === 1 ? ' (후보가 하나뿐)' : '');
+    $('#chips').innerHTML = order.slice(0, 6).map(function (x) { var cc = S.gen.list[x[0]]; return '<button type="button" class="chip" data-id="' + x[0] + '" aria-pressed="' + (x[0] === S.sel) + '"><b>' + esc(sjName(cc.chart.ti)) + '</b> ' + E.BR[cc.chart.mingI] + ' ' + pct(x[1]) + '</button>'; }).join('');
+    renderChart(c, fit);
+    var ps = E.pathSummary(c), age = E.ageNow(ch), cur = age ? ch.pal.filter(function (p) { return p.dec && age >= p.dec[0] && age <= p.dec[1]; })[0] : null;
+    var facts = ['보정 방식: ' + modeText(ps)];
+    if (ps.late.length) facts.push('23시 처리: ' + ps.late.map(function (x) { return (x[0] === 'forward' ? '다음 날' : '그날') + ' ' + pct(x[1]); }).join(' · '));
+    if (ps.leap.length) facts.push('윤달 처리: ' + ps.leap.map(function (x) { return (x[0] === 'split' ? '15일 기준' : '그달') + ' ' + pct(x[1]); }).join(' · '));
+    facts.push('입력 시각 범위에서의 시작 비율 ' + pct(c.prior) + ' → 질문 반영 후 ' + pct(fit));
+    if (age) facts.push('오늘 기준 세는나이 ' + age + '세' + (cur ? ' → 대한 ' + cur.dec[0] + '–' + cur.dec[1] + ' (' + pn(cur.name) + ' ' + cur.stem + cur.br + ')' : ''));
+    if (ch.shift) facts.push('한국 음력에만 있는 날짜라 같은 간지 해(' + (ch.Y + ch.shift) + '년)의 중국 음력 날짜로 배치를 계산했습니다. 배치 결과는 같습니다.');
+    $('#facts').innerHTML = facts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
+    renderRecord(order);
+    $('#out').value = exportText(c, fit, age, cur);
+    $('#ai').hidden = !AI.ok;
+    if (AI.for !== S.sel && !AI.ctrl) { AI.text = ''; $('#aiOut').innerHTML = ''; aiStat(''); $('#aiCopy').hidden = true; }
+  }
+  function mark(pt) { return pt == null ? '근거 없음' : pt === 1 ? '맞음 1' : pt === 0.5 ? '부분 0.5' : '어긋남 0'; }
+  function renderRecord(order) {
+    var ans = S.sess.ans.filter(function (x) { return x.a >= 0; });
+    if (!ans.length) { $('#record').innerHTML = '<p class="fine">답한 판별 질문이 없습니다. 출생 시각 범위만으로 고른 결과입니다.</p>'; return; }
+    var a = S.gen.list[S.sel], rivalIdx = order.filter(function (x) { return x[0] !== S.sel; })[0], b = rivalIdx ? S.gen.list[rivalIdx[0]] : null;
+    var sc = S.sess.scores();
+    var head = '<table class="stack"><thead><tr><th>질문</th><th>내 답</th><th>' + esc(sjName(a.chart.ti)) + ' (보는 중)</th>' + (b ? '<th>' + esc(sjName(b.chart.ti)) + ' 명궁 ' + E.BR[b.chart.mingI] + '</th>' : '') + '</tr></thead><tbody>';
+    var rows = ans.map(function (x) {
+      var q = QMAP[x.q], why = [];
+      QZ.optScore(a.chart, q.opts[x.a], why);
+      var wt = why.sort(function (u, v) { return v.v - u.v; }).slice(0, 3).map(function (w) { return w.rule ? w.rule : pn(w.pal) + ' ' + nm(w.n) + (w.b ? '(' + nm(w.b) + ')' : '') + (w.how ? '·' + w.how : '') + ' ' + w.v.toFixed(1); }).join(' · ');
+      return '<tr><td>' + esc(q.title) + '</td><td>' + esc(q.opts[x.a].text) + '</td><td>' + mark(QZ.point(a.lik[q.id], x.a)) + (wt ? '<span class="why">' + esc(wt) + '</span>' : '') + '</td>' + (b ? '<td>' + mark(QZ.point(b.lik[q.id], x.a)) + '</td>' : '') + '</tr>';
+    }).join('');
+    var tot = function (c) { var s = sc[c.id]; return s.pts + ' / ' + s.n; };
+    $('#record').innerHTML = head + rows + '<tr><td><b>합계</b></td><td></td><td><b>' + tot(a) + '</b></td>' + (b ? '<td><b>' + tot(b) + '</b></td>' : '') + '</tr></tbody></table>';
+  }
+  function exportText(c, fit, age, cur) {
+    var ch = c.chart, inp = S.inp, td = S.gen.td, r = c.rep, t = new Date(), L = [];
+    var today = t.getFullYear() + '-' + E.pad(t.getMonth() + 1) + '-' + E.pad(t.getDate());
+    var edge = cur ? (age === cur.dec[0] || age === cur.dec[1] ? '해당' : '비해당') : '모름';
+    var accT = { exact: '±5분', '15': '±15분', '30': '±30분', '60': '±1시간', am: '오전만 앎', pm: '오후만 앎', unknown: '시각 모름' }[inp.acc];
+    var star = function (s) { var x = [s.b, s.m ? '化' + s.m : ''].filter(Boolean).join('·'); return s.n + (x ? '(' + x + ')' : ''); };
+    L.push('OUTPUT MODE: STANDARD', '', '현재 나이: ' + (age || '') + (age ? ' (명반 대한표와 같은 세는나이)' : ''), '대운 경계 여부: ' + edge, '해석 기준일: ' + today, '특히 궁금한 영역: 전체', '현재 직업·학업 상태:', '현재 고민:', '피하고 싶은 해석 방식:', '', '[명반 원문]');
+    L.push('출처: 자미두수 명반 보정 사이트 (배치 iztro · 음력 한국천문연구원 기준)');
+    L.push('성별: ' + (ch.gender === 'male' ? '남' : '여'));
+    L.push('입력: ' + (inp.cal === 'lunar' ? '음력 ' + inp.y + '-' + inp.m + '-' + inp.d + (inp.leap ? '(윤달)' : '') : '양력 ' + E.ymd(td.sd)) + (inp.time != null ? ' ' + inp.timeText : '') + ' · ' + accT + ' · ' + inp.cityName);
+    L.push('양력: ' + E.ymd(td.sd) + ' / 음력: ' + ch.Y + '년 ' + (r.lunar.leap ? '윤' : '') + r.lunar.m + '월 ' + ch.D + '일' + (r.Meff !== r.lunar.m ? ' (윤달 처리로 ' + r.Meff + '월로 계산)' : ''));
+    L.push('시진: ' + E.BR[ch.ti] + '時 · 판별 적합도 ' + pct(fit) + ' (답한 판별 질문 ' + S.sess.ans.filter(function (x) { return x.a >= 0; }).length + '개)');
+    L.push('보정 경로: ' + modeText(E.pathSummary(c)));
+    L.push('생년 간지: ' + ch.yearGZ + ' / 五行局: ' + ch.five + ' / 命主: ' + ch.soul + ' / 身主: ' + ch.body);
+    var mp = ch.pal[ch.mingI], sp = ch.pal[ch.shenI];
+    L.push('命宮: ' + mp.stem + mp.br + ' / 身宮: ' + sp.br + (ch.shenI === ch.mingI ? ' (命宮과 같은 궁)' : ' (' + E.PAL_HJ[sp.name] + ')'), '');
+    L.push('[12궁] 궁 | 간지 | 대한 | 주성(밝기·사화) | 보조성 | 잡성');
+    E.PAL_ORDER.forEach(function (name) {
+      var p = ch.byName[name];
+      L.push(E.PAL_HJ[name] + (p.shen ? '[身]' : '') + ' | ' + p.stem + p.br + ' | ' + (p.dec ? p.dec[0] + '–' + p.dec[1] : '') + ' | ' + (p.majors.length ? p.majors.map(star).join(' ') : '공궁') + ' | ' + (p.minors.length ? p.minors.map(star).join(' ') : '—') + ' | ' + (p.adj.join(' ') || '—'));
+    });
+    L.push('', '[四化 요약 — 생년 ' + ch.yearGZ.charAt(0) + '干]');
+    ['祿', '權', '科', '忌'].forEach(function (k) { var m = ch.mut[k]; if (m) L.push('化' + k + ': ' + m.star + ' — ' + E.PAL_HJ[m.palace] + '(' + m.br + ')'); });
+    L.push('', '[대한표]');
+    L.push(ch.pal.filter(function (p) { return p.dec; }).sort(function (a, b) { return a.dec[0] - b.dec[0]; }).map(function (p) { return p.dec[0] + '–' + p.dec[1] + ' ' + E.PAL_HJ[p.name] + '(' + p.stem + p.br + ')'; }).join(' / '));
+    return L.join('\n');
+  }
+  function exportJSON() {
+    var post = S.sess.post(), c = S.gen.list[S.sel], ch = c.chart;
+    return JSON.stringify({
+      generator: 'ziwei-rectify/1', input: S.inp,
+      selected: { sijin: E.BR[ch.ti] + '時', fit: +post[S.sel].toFixed(4), prior: +c.prior.toFixed(4), lunar: { y: ch.Y, m: c.rep.lunar.m, mEff: c.rep.Meff, d: ch.D, leap: c.rep.lunar.leap }, yearGZ: ch.yearGZ, five: ch.five, soul: ch.soul, body: ch.body, ming: ch.pal[ch.mingI].br, shen: ch.pal[ch.shenI].br, mutagens: ch.mut,
+        palaces: ch.pal.map(function (p) { return { branch: p.br, stem: p.stem, name: E.PAL_HJ[p.name], body: p.shen, decadal: p.dec, major: p.majors, minor: p.minors, adjective: p.adj }; }) },
+      candidates: S.gen.list.map(function (x, i) { return { sijin: E.BR[x.chart.ti] + '時', ming: x.label.ming, shen: x.label.shen, prior: +x.prior.toFixed(4), fit: +post[i].toFixed(4), paths: E.pathSummary(x) }; }),
+      answers: S.sess.ans.map(function (x) { var q = QMAP[x.q]; return { id: q.id, question: q.title, answer: x.a >= 0 ? q.opts[x.a].text : null }; })
+    }, null, 2);
+  }
+  function copy(txt, label) {
+    var done = function () { $('#cpMsg').textContent = label + '을(를) 복사했습니다.'; };
+    var fallback = function () { $('#out').value = txt; $('#out').focus(); $('#out').select(); $('#cpMsg').textContent = '자동 복사가 막혀 있습니다. 아래 칸이 선택되어 있으니 직접 복사해 주세요.'; };
+    try { navigator.clipboard.writeText(txt).then(done, fallback); } catch (e) { fallback(); }
+  }
+  $('#cpText').addEventListener('click', function () { var t = $('#out').value; copy(t, '프로젝트 입력 양식'); });
+  $('#cpJson').addEventListener('click', function () { var j = exportJSON(); $('#out').value = j; copy(j, 'JSON'); });
+  $('#restart').addEventListener('click', function () { show(1); });
+  $('#chips').addEventListener('click', function (e) { var b = e.target.closest('.chip'); if (!b) return; S.sel = +b.dataset.id; S.pal = null; renderResult(); });
+  $('#chart').addEventListener('click', function (e) { var b = e.target.closest('.cell'); if (!b) return; S.pal = +b.dataset.i; renderChart(S.gen.list[S.sel], S.sess.post()[S.sel]); });
+  document.querySelectorAll('input[name=sc]').forEach(function (r) { r.addEventListener('change', function () { S.hanja = radio2('sc') === 'h'; refreshNames(); }); });
+  function radio2(n) { var el = document.querySelector('input[name=' + n + ']:checked'); return el ? el.value : ''; }
+  $('#adjT').addEventListener('change', function () { S.adj = $('#adjT').checked; if (S.gen) renderChart(S.gen.list[S.sel], S.sess.post()[S.sel]); });
+  function refreshNames() { if (S.gen && S.step === 3) renderResult(); if (S.gen && S.step === 2) renderQ(); preview(); }
+
+  /* ---------- AI 해석 (선택: api-config.js에 해석 서버 주소가 있을 때만) ---------- */
+  var API = String(window.ZW_API || '').replace(/\/+$/, ''), AI = { ok: false, ctrl: null, text: '', for: -1 }, paintT = 0;
+  function aiStat(t, bad) { var el = $('#aiStat'); el.textContent = t; el.classList.toggle('err', !!bad); }
+  function aiChart(c) {
+    var ch = c.chart, age = E.ageNow(ch), full = exportText(c, S.sess.post()[S.sel], age, curDec(ch, age));
+    return full.slice(full.indexOf('[명반 원문]')).split('\n').filter(function (l) { return !/^(입력|양력): /.test(l); }).join('\n');
+  }
+  function md(src) {
+    var out = [], para = [], list = null, table = null;
+    var inl = function (x) { return x.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>'); };
+    function flush() {
+      if (para.length) { out.push('<p>' + para.map(inl).join('<br>') + '</p>'); para = []; }
+      if (list) { out.push('<' + list.t + '>' + list.items.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + '</' + list.t + '>'); list = null; }
+      if (table) { out.push('<div class="scroll"><table>' + table.map(function (r, i) { var g = i ? 'td' : 'th'; return '<tr>' + r.map(function (x) { return '<' + g + '>' + inl(x) + '</' + g + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>'); table = null; }
+    }
+    esc(src).split('\n').forEach(function (line) {
+      var m;
+      if (/^\s*\|.*\|\s*$/.test(line)) {
+        if (para.length || list) flush();
+        var cells = line.trim().replace(/^\||\|$/g, '').split('|').map(function (x) { return x.trim(); });
+        if (!cells.every(function (x) { return /^:?-{2,}:?$/.test(x); })) (table = table || []).push(cells);
+        return;
+      }
+      if (table) flush();
+      if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); var lv = [0, 3, 3, 4, 5][m[1].length]; out.push('<h' + lv + '>' + inl(m[2]) + '</h' + lv + '>'); return; }
+      if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { if (para.length || (list && list.t !== 'ul')) flush(); (list = list || { t: 'ul', items: [] }).items.push(m[1]); return; }
+      if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { if (para.length || (list && list.t !== 'ol')) flush(); (list = list || { t: 'ol', items: [] }).items.push(m[1]); return; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flush(); out.push('<hr>'); return; }
+      if ((m = line.match(/^&gt;\s?(.*)$/))) { flush(); out.push('<blockquote>' + inl(m[1]) + '</blockquote>'); return; }
+      if (!line.trim()) { flush(); return; }
+      if (list) flush();
+      para.push(line);
+    });
+    flush();
+    return out.join('');
+  }
+  function aiPaint(now) {
+    var go = function () { paintT = 0; $('#aiOut').innerHTML = md(AI.text); };
+    if (now) { clearTimeout(paintT); go(); return; }
+    if (!paintT) paintT = setTimeout(function () { go(); aiStat('해석 작성 중… ' + AI.text.length.toLocaleString() + '자'); }, 150);
+  }
+  function readSSE(reader) {
+    var dec = new TextDecoder(), buf = '';
+    function handle(chunk) {
+      var data = chunk.split('\n').filter(function (l) { return l.indexOf('data:') === 0; }).map(function (l) { return l.slice(5).trim(); }).join('');
+      if (!data) return;
+      var o; try { o = JSON.parse(data); } catch (e) { return; }
+      if (o.type === 'content_block_delta' && o.delta && o.delta.type === 'text_delta') { AI.text += o.delta.text; aiPaint(); }
+      else if (o.type === 'message_delta' && o.delta && o.delta.stop_reason === 'max_tokens') AI.cut = true;
+      else if (o.type === 'error') throw new Error((o.error && o.error.message) || '해석 중 오류가 났습니다.');
+    }
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { if (buf.trim()) handle(buf); return; }
+        buf += dec.decode(r.value, { stream: true }).replace(/\r\n/g, '\n');
+        var i; while ((i = buf.indexOf('\n\n')) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 2); }
+        return pump();
+      });
+    }
+    return pump();
+  }
+  function aiEnd() { AI.ctrl = null; $('#aiGo').disabled = false; $('#aiStop').hidden = true; }
+  function aiRun() {
+    var c = S.gen.list[S.sel], age = E.ageNow(c.chart), cur = curDec(c.chart, age), t = new Date();
+    var body = {
+      chart: aiChart(c), mode: $('#aiMode').value, focus: $('#aiFocus').value, status: $('#aiStatus').value, concern: $('#aiConcern').value, avoid: $('#aiAvoid').value, code: $('#aiCode').value,
+      age: age ? String(age) : '', edge: cur ? (age === cur.dec[0] || age === cur.dec[1] ? '해당' : '비해당') : '모름', date: t.getFullYear() + '-' + E.pad(t.getMonth() + 1) + '-' + E.pad(t.getDate())
+    };
+    AI.ctrl = new AbortController(); AI.text = ''; AI.cut = false; AI.for = S.sel; AI.left = null;
+    $('#aiGo').disabled = true; $('#aiStop').hidden = false; $('#aiCopy').hidden = true; $('#aiOut').innerHTML = '';
+    aiStat('해석 서버에 연결하는 중… 보통 30초~2분 걸립니다.');
+    fetch(API + '/interpret', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AI.ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || '해석 서버 오류 (' + res.status + ')'); });
+        AI.left = res.headers.get('x-left-today');
+        aiStat('해석 작성 중…');
+        return readSSE(res.body.getReader());
+      })
+      .then(function () {
+        aiPaint(true);
+        if (!AI.text) throw new Error('빈 응답이 왔습니다. 잠시 뒤 다시 시도해 주세요.');
+        aiStat('완료 · ' + AI.text.length.toLocaleString() + '자' + (AI.cut ? ' · 분량 한도에서 끊겼습니다(“깊게” 대신 “보통”을 권합니다)' : '') + (AI.left != null ? ' · 오늘 사이트 전체 남은 해석 ' + AI.left + '회' : ''));
+        $('#aiCopy').hidden = false; aiEnd();
+      })
+      .catch(function (e) { aiPaint(true); if (e.name === 'AbortError') aiStat('중지했습니다.'); else aiStat(e.message || String(e), true); if (AI.text) $('#aiCopy').hidden = false; aiEnd(); });
+  }
+  $('#aiGo').addEventListener('click', aiRun);
+  $('#aiStop').addEventListener('click', function () { if (AI.ctrl) AI.ctrl.abort(); });
+  $('#aiCopy').addEventListener('click', function () { copy(AI.text, 'AI 해석'); });
+  if (API) {
+    fetch(API + '/health').then(function (r) { return r.json(); }).then(function (h) {
+      if (!h || !h.ai) return;
+      AI.ok = true; $('#aiCodeWrap').hidden = !h.code;
+      $('#aiLeft').textContent = '오늘 사이트 전체 남은 해석 ' + h.left + '회 · 한 연결당 하루 ' + h.perIp + '회';
+      if (S.step === 3) $('#ai').hidden = false;
+    }).catch(function () { /* 해석 서버가 없으면 AI 칸을 숨긴 채 둔다 */ });
+  }
+
+  /* ---------- 채점표 ---------- */
+  $('#rulebook').innerHTML = QZ.Q.map(function (q) {
+    return '<h4>' + esc(q.title) + ' <span class="fine">· ' + esc(q.topic) + ' · 반영 비율 ' + Math.round((1 - q.lam) * 100) + '%</span></h4><ol>' +
+      QZ.rules(q).map(function (o) { return '<li>' + esc(o.text) + o.rules.map(function (r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</li>'; }).join('') + '</ol>';
+  }).join('') + '<p class="fine">공통: 공궁이면 대궁 주성을 0.6배로 빌려 옵니다. 선택지 확률 = (1−λ)·(점수+1)/(점수 합+선택지 수) + λ/선택지 수. 질문의 순서는 답에 따라 바뀌지만 채점표는 바뀌지 않습니다.</p>';
+
+  /* ---------- 시작 ---------- */
+  var saved = null;
+  try { saved = JSON.parse(localStorage.getItem('zw-input') || 'null'); } catch (e) { saved = null; }
+  var qs = null; try { qs = new URLSearchParams(location.search); } catch (e) { qs = null; }
+  if (qs && qs.get('date')) {
+    var dt = qs.get('date').split('-');
+    setState({ y: dt[0], m: String(+dt[1]), d: String(+dt[2]), t: qs.get('time') || '', acc: qs.get('acc') || (qs.get('time') ? '30' : 'unknown'), cal: qs.get('cal') === 'lunar' ? 'lunar' : 'solar', leap: qs.get('leap') === '1', g: qs.get('g') === 'm' ? 'male' : qs.get('g') === 'f' ? 'female' : null, city: qs.get('city') || '' });
+    $('#sampleNote').hidden = true;
+  } else if (saved) { setState(saved); $('#remember').checked = true; $('#sampleNote').hidden = true; }
+  syncVis();
+  f.addEventListener('input', function (e) {
+    if (e.target.id === 'y' || e.target.id === 'm' || e.target.name === 'cal') fillDays();
+    $('#sampleNote').hidden = true; preview();
+  });
+  f.addEventListener('change', function (e) { if (e.target.id === 'remember' && !e.target.checked) { try { localStorage.removeItem('zw-input'); } catch (x) {} } preview(); });
+  f.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var inp = readInput(); if (inp.error) { $('#err').textContent = inp.error; return; }
+    var gen; try { gen = E.candidates(inp); } catch (x) { $('#err').textContent = '계산 중 문제가 생겼습니다: ' + x.message; return; }
+    if (gen.error) { $('#err').textContent = gen.error; return; }
+    if ($('#remember').checked) { try { localStorage.setItem('zw-input', JSON.stringify(formState())); } catch (x) {} }
+    S.gen = gen; S.inp = inp; S.sess = new QZ.Session(gen.list); S.force = false; S.pal = null;
+    if (gen.list.length === 1) { S.sel = 0; show(3); renderResult(); } else { show(2); renderQ(); }
+  });
+  $('#go').disabled = false; $('#go').textContent = '후보 명반 만들기';
+  preview();
+  window.ZWAPI = { candidates: E.candidates, Session: QZ.Session, questions: QZ.Q, exportText: function () { return S.gen ? $('#out').value : null; } };
+})();
+</script>
+</body>
+</html>
