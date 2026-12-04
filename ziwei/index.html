@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>자미두수 명반 보정</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect width=%2732%27 height=%2732%27 rx=%276%27 fill=%27%23c92c19%27/%3E%3Ctext x=%2716%27 y=%2723%27 font-size=%2720%27 text-anchor=%27middle%27 fill=%27white%27%3E%E7%B4%AB%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;700;900&display=swap" rel="stylesheet">
@@ -222,9 +223,19 @@ button,input,select{font:inherit;color:inherit}
 table{border-collapse:collapse;width:100%;font-size:14.5px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:700;color:var(--mut);font-size:13.5px}td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .why{display:block;font-size:13px;color:var(--mut)}
-textarea{width:100%;min-height:220px;font:13.5px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);color:var(--ink)}
+#out{width:100%;min-height:220px;font:13.5px/1.5 ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--soft);color:var(--ink)}
 .btns{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 10px}
 .rule h4{margin:18px 0 4px;font-size:16px}.rule ol{margin:4px 0 0;padding-left:20px;font-size:14px}.rule li{margin:6px 0}.rule li div{color:var(--mut)}
+.ai{margin-top:32px;border:1px solid var(--line);border-top:4px solid var(--zi);border-radius:14px;padding:clamp(16px,3vw,28px)}
+.aihead{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px 16px;align-items:baseline}.aihead h3{margin:0}
+.aiform{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px 18px;margin:14px 0}
+.aiform label{display:flex;flex-direction:column;gap:4px;font-size:14px;color:var(--mut)}
+.aiform input,.aiform select,.aiform textarea{min-height:46px;font-size:16px;font-family:inherit;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.aiform textarea{min-height:88px;resize:vertical}.aiform .wide{grid-column:1/-1}
+.aistat{font-weight:500;color:var(--zi2);min-height:1.6em;margin:8px 0}.aistat.err{color:var(--red)}
+.aiout{max-width:900px;line-height:1.75}.aiout h3{font-size:22px;margin:28px 0 8px}.aiout h4{font-size:18px;margin:22px 0 6px}.aiout h5{font-size:16px;margin:18px 0 4px}
+.aiout .scroll{margin:10px 0}.aiout table{font-size:14.5px;min-width:480px}.aiout td,.aiout th{border:1px solid var(--line);padding:6px 8px}.aiout th{background:var(--soft);color:var(--ink)}
+.aiout blockquote{margin:10px 0;padding:6px 14px;border-left:3px solid var(--zi2);background:var(--soft)}.aiout code{background:var(--soft);padding:0 4px;border-radius:4px}
 details.rb{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}details.rb summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:700}
 @media(max-width:860px){.rgrid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.chart{grid-auto-rows:minmax(118px,auto)}.cell{padding:5px}.st{font-size:15.5px}.mn{font-size:13px;gap:0 4px}.cell .ph{font-size:13px}.cell .ph b{font-size:13.5px}.center dl,.center .mrow{font-size:13px}
@@ -260,6 +271,21 @@ details.rb{margin-top:28px;border-top:1px solid var(--line);padding-top:6px}deta
         <textarea id="out" readonly aria-label="내보낼 텍스트"></textarea>
       </div>
     </div>
+    <section class="ai" id="ai" hidden aria-label="AI 해석">
+      <div class="aihead"><h3>AI 해석 <span class="fine">· Claude</span></h3><p class="fine" id="aiLeft" style="margin:0"></p></div>
+      <div class="aiform">
+        <label>분량<select id="aiMode"><option value="QUICK">짧게 — 핵심만</option><option value="STANDARD" selected>보통 — 10단계</option><option value="DEEP">깊게 — 근거 자세히</option></select></label>
+        <label>특히 궁금한 영역<select id="aiFocus"><option>전체</option><option>직업</option><option>사업</option><option>돈</option><option>연애</option><option>관계</option><option>건강·생활</option><option>기타</option></select></label>
+        <label>현재 직업·학업 상태 (선택)<input id="aiStatus" maxlength="200" autocomplete="off"></label>
+        <label>피하고 싶은 해석 방식 (선택)<input id="aiAvoid" maxlength="200" autocomplete="off"></label>
+        <label class="wide">현재 고민 (선택)<textarea id="aiConcern" maxlength="600"></textarea></label>
+        <label id="aiCodeWrap" hidden>초대 코드<input id="aiCode" maxlength="100" autocomplete="off"></label>
+      </div>
+      <div class="btns"><button class="btn pri" type="button" id="aiGo">AI 해석 받기</button><button class="btn" type="button" id="aiStop" hidden>중지</button><button class="btn" type="button" id="aiCopy" hidden>해석 복사</button></div>
+      <p class="fine">요청하면 지금 보고 있는 명반의 배치·나이와 위에 적은 내용이 해석 서버를 거쳐 Anthropic Claude API로 전송됩니다. 생년월일과 출생 시각은 보내지 않습니다.</p>
+      <p class="aistat" id="aiStat" role="status"></p>
+      <article class="aiout" id="aiOut"></article>
+    </section>
     <details class="rb"><summary>채점표 전체 보기 (질문보다 먼저 고정된 기준)</summary><div class="rule" id="rulebook"></div></details>
   </div>
 </section>
@@ -271,7 +297,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
 <footer class="band">
   <div class="wrap">
     <p>이 결과는 전통 자미두수 체계에 따른 참고 자료이며, 검증된 예측·의학적 진단·법률·투자 조언이 아닙니다. 병원 출생 기록처럼 확실한 시각이 있으면 그것이 판별 질문보다 우선합니다.</p>
-    <p>입력값은 이 브라우저 안에서만 계산되며 어디로도 전송되지 않습니다. 명반 배치: <a href="https://github.com/SylarLong/iztro">iztro</a> (MIT) · 음력: 한국천문연구원 기준 <a href="https://github.com/usingsky/korean_lunar_calendar_js">korean-lunar-calendar</a> (MIT) · 한국 표준시·서머타임 이력: tz database.</p>
+    <p>명반 계산은 이 브라우저 안에서만 이루어집니다. AI 해석을 요청할 때만 명반 배치와 나이가 해석 서버로 전송됩니다. 명반 배치: <a href="https://github.com/SylarLong/iztro">iztro</a> (MIT) · 음력: 한국천문연구원 기준 <a href="https://github.com/usingsky/korean_lunar_calendar_js">korean-lunar-calendar</a> (MIT) · 한국 표준시·서머타임 이력: tz database.</p>
   </div>
 </footer>
 
@@ -279,6 +305,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
 <script src="engine.js"></script>
 <script src="kb.js"></script>
 <script src="dict.js"></script>
+<script src="api-config.js"></script>
 <script>
 (function () {
   'use strict';
@@ -519,6 +546,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
       '<dt>적합도</dt><dd>' + pct(fit) + '</dd></dl><div class="mrow">' + mut + '</div></div>';
     $('#chart').innerHTML = h;
   }
+  function curDec(ch, age) { return age ? ch.pal.filter(function (p) { return p.dec && age >= p.dec[0] && age <= p.dec[1]; })[0] || null : null; }
   function renderResult() {
     var post = S.sess.post(), order = S.gen.list.map(function (c, i) { return [i, post[i]]; }).sort(function (a, b) { return b[1] - a[1]; });
     var c = S.gen.list[S.sel], fit = post[S.sel], isTop = order[0][0] === S.sel, ch = c.chart, m = ch.pal[ch.mingI];
@@ -536,6 +564,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     $('#facts').innerHTML = facts.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
     renderRecord(order);
     $('#out').value = exportText(c, fit, age, cur);
+    $('#ai').hidden = !AI.ok;
+    if (AI.for !== S.sel && !AI.ctrl) { AI.text = ''; $('#aiOut').innerHTML = ''; aiStat(''); $('#aiCopy').hidden = true; }
   }
   function mark(pt) { return pt == null ? '근거 없음' : pt === 1 ? '맞음 1' : pt === 0.5 ? '부분 0.5' : '어긋남 0'; }
   function renderRecord(order) {
@@ -604,6 +634,104 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
   function radio2(n) { var el = document.querySelector('input[name=' + n + ']:checked'); return el ? el.value : ''; }
   $('#adjT').addEventListener('change', function () { S.adj = $('#adjT').checked; if (S.gen) renderChart(S.gen.list[S.sel], S.sess.post()[S.sel]); });
   function refreshNames() { if (S.gen && S.step === 3) renderResult(); if (S.gen && S.step === 2) renderQ(); preview(); }
+
+  /* ---------- AI 해석 (선택: api-config.js에 해석 서버 주소가 있을 때만) ---------- */
+  var API = String(window.ZW_API || '').replace(/\/+$/, ''), AI = { ok: false, ctrl: null, text: '', for: -1 }, paintT = 0;
+  function aiStat(t, bad) { var el = $('#aiStat'); el.textContent = t; el.classList.toggle('err', !!bad); }
+  function aiChart(c) {
+    var ch = c.chart, age = E.ageNow(ch), full = exportText(c, S.sess.post()[S.sel], age, curDec(ch, age));
+    return full.slice(full.indexOf('[명반 원문]')).split('\n').filter(function (l) { return !/^(입력|양력): /.test(l); }).join('\n');
+  }
+  function md(src) {
+    var out = [], para = [], list = null, table = null;
+    var inl = function (x) { return x.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>').replace(/`([^`]+)`/g, '<code>$1</code>'); };
+    function flush() {
+      if (para.length) { out.push('<p>' + para.map(inl).join('<br>') + '</p>'); para = []; }
+      if (list) { out.push('<' + list.t + '>' + list.items.map(function (x) { return '<li>' + inl(x) + '</li>'; }).join('') + '</' + list.t + '>'); list = null; }
+      if (table) { out.push('<div class="scroll"><table>' + table.map(function (r, i) { var g = i ? 'td' : 'th'; return '<tr>' + r.map(function (x) { return '<' + g + '>' + inl(x) + '</' + g + '>'; }).join('') + '</tr>'; }).join('') + '</table></div>'); table = null; }
+    }
+    esc(src).split('\n').forEach(function (line) {
+      var m;
+      if (/^\s*\|.*\|\s*$/.test(line)) {
+        if (para.length || list) flush();
+        var cells = line.trim().replace(/^\||\|$/g, '').split('|').map(function (x) { return x.trim(); });
+        if (!cells.every(function (x) { return /^:?-{2,}:?$/.test(x); })) (table = table || []).push(cells);
+        return;
+      }
+      if (table) flush();
+      if ((m = line.match(/^(#{1,4})\s+(.*)$/))) { flush(); var lv = [0, 3, 3, 4, 5][m[1].length]; out.push('<h' + lv + '>' + inl(m[2]) + '</h' + lv + '>'); return; }
+      if ((m = line.match(/^\s*[-*•]\s+(.*)$/))) { if (para.length || (list && list.t !== 'ul')) flush(); (list = list || { t: 'ul', items: [] }).items.push(m[1]); return; }
+      if ((m = line.match(/^\s*\d+[.)]\s+(.*)$/))) { if (para.length || (list && list.t !== 'ol')) flush(); (list = list || { t: 'ol', items: [] }).items.push(m[1]); return; }
+      if (/^\s*(-{3,}|\*{3,})\s*$/.test(line)) { flush(); out.push('<hr>'); return; }
+      if ((m = line.match(/^&gt;\s?(.*)$/))) { flush(); out.push('<blockquote>' + inl(m[1]) + '</blockquote>'); return; }
+      if (!line.trim()) { flush(); return; }
+      if (list) flush();
+      para.push(line);
+    });
+    flush();
+    return out.join('');
+  }
+  function aiPaint(now) {
+    var go = function () { paintT = 0; $('#aiOut').innerHTML = md(AI.text); };
+    if (now) { clearTimeout(paintT); go(); return; }
+    if (!paintT) paintT = setTimeout(function () { go(); aiStat('해석 작성 중… ' + AI.text.length.toLocaleString() + '자'); }, 150);
+  }
+  function readSSE(reader) {
+    var dec = new TextDecoder(), buf = '';
+    function handle(chunk) {
+      var data = chunk.split('\n').filter(function (l) { return l.indexOf('data:') === 0; }).map(function (l) { return l.slice(5).trim(); }).join('');
+      if (!data) return;
+      var o; try { o = JSON.parse(data); } catch (e) { return; }
+      if (o.type === 'content_block_delta' && o.delta && o.delta.type === 'text_delta') { AI.text += o.delta.text; aiPaint(); }
+      else if (o.type === 'message_delta' && o.delta && o.delta.stop_reason === 'max_tokens') AI.cut = true;
+      else if (o.type === 'error') throw new Error((o.error && o.error.message) || '해석 중 오류가 났습니다.');
+    }
+    function pump() {
+      return reader.read().then(function (r) {
+        if (r.done) { if (buf.trim()) handle(buf); return; }
+        buf += dec.decode(r.value, { stream: true }).replace(/\r\n/g, '\n');
+        var i; while ((i = buf.indexOf('\n\n')) >= 0) { handle(buf.slice(0, i)); buf = buf.slice(i + 2); }
+        return pump();
+      });
+    }
+    return pump();
+  }
+  function aiEnd() { AI.ctrl = null; $('#aiGo').disabled = false; $('#aiStop').hidden = true; }
+  function aiRun() {
+    var c = S.gen.list[S.sel], age = E.ageNow(c.chart), cur = curDec(c.chart, age), t = new Date();
+    var body = {
+      chart: aiChart(c), mode: $('#aiMode').value, focus: $('#aiFocus').value, status: $('#aiStatus').value, concern: $('#aiConcern').value, avoid: $('#aiAvoid').value, code: $('#aiCode').value,
+      age: age ? String(age) : '', edge: cur ? (age === cur.dec[0] || age === cur.dec[1] ? '해당' : '비해당') : '모름', date: t.getFullYear() + '-' + E.pad(t.getMonth() + 1) + '-' + E.pad(t.getDate())
+    };
+    AI.ctrl = new AbortController(); AI.text = ''; AI.cut = false; AI.for = S.sel; AI.left = null;
+    $('#aiGo').disabled = true; $('#aiStop').hidden = false; $('#aiCopy').hidden = true; $('#aiOut').innerHTML = '';
+    aiStat('해석 서버에 연결하는 중… 보통 30초~2분 걸립니다.');
+    fetch(API + '/interpret', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), signal: AI.ctrl.signal })
+      .then(function (res) {
+        if (!res.ok) return res.json().catch(function () { return {}; }).then(function (j) { throw new Error(j.message || '해석 서버 오류 (' + res.status + ')'); });
+        AI.left = res.headers.get('x-left-today');
+        aiStat('해석 작성 중…');
+        return readSSE(res.body.getReader());
+      })
+      .then(function () {
+        aiPaint(true);
+        if (!AI.text) throw new Error('빈 응답이 왔습니다. 잠시 뒤 다시 시도해 주세요.');
+        aiStat('완료 · ' + AI.text.length.toLocaleString() + '자' + (AI.cut ? ' · 분량 한도에서 끊겼습니다(“깊게” 대신 “보통”을 권합니다)' : '') + (AI.left != null ? ' · 오늘 사이트 전체 남은 해석 ' + AI.left + '회' : ''));
+        $('#aiCopy').hidden = false; aiEnd();
+      })
+      .catch(function (e) { aiPaint(true); if (e.name === 'AbortError') aiStat('중지했습니다.'); else aiStat(e.message || String(e), true); if (AI.text) $('#aiCopy').hidden = false; aiEnd(); });
+  }
+  $('#aiGo').addEventListener('click', aiRun);
+  $('#aiStop').addEventListener('click', function () { if (AI.ctrl) AI.ctrl.abort(); });
+  $('#aiCopy').addEventListener('click', function () { copy(AI.text, 'AI 해석'); });
+  if (API) {
+    fetch(API + '/health').then(function (r) { return r.json(); }).then(function (h) {
+      if (!h || !h.ai) return;
+      AI.ok = true; $('#aiCodeWrap').hidden = !h.code;
+      $('#aiLeft').textContent = '오늘 사이트 전체 남은 해석 ' + h.left + '회 · 한 연결당 하루 ' + h.perIp + '회';
+      if (S.step === 3) $('#ai').hidden = false;
+    }).catch(function () { /* 해석 서버가 없으면 AI 칸을 숨긴 채 둔다 */ });
+  }
 
   /* ---------- 채점표 ---------- */
   $('#rulebook').innerHTML = QZ.Q.map(function (q) {

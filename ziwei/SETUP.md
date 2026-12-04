@@ -1,0 +1,32 @@
+# 자미두수 명반 보정 — 운영 메모
+
+- 사이트: https://baeggman.github.io/qoaq/ziwei/
+- 해석 서버: https://ziwei-api.entertain456842.workers.dev — Cloudflare Worker `ziwei-api`. Cloudflare가 이 저장소의 `ziwei/worker` 폴더를 main 브랜치에 push될 때마다 자동 배포한다.
+
+## 구조
+브라우저(명반 계산·판별 질문) → Worker(API 키 보관, 하루 한도 검사) → Anthropic Claude API(스트리밍) → 브라우저.
+API 키는 Cloudflare 비밀값에만 있고 페이지 코드에는 없다. 생년월일·출생 시각은 서버로 보내지 않는다.
+
+## 설정 바꾸기 — `worker/wrangler.toml`의 [vars]
+| 항목 | 기본 | 뜻 |
+|---|---|---|
+| MODEL | claude-sonnet-5-5 | `claude-haiku-5-5`로 바꾸면 비용 약 1/20 |
+| EFFORT | medium | low / medium / high |
+| DAILY_LIMIT | 30 | 사이트 전체 하루 해석 수 (한국 시간 자정 초기화) |
+| PER_IP_DAILY | 3 | 한 연결(IP)당 하루 해석 수 |
+| ALLOWED_ORIGINS | https://baeggman.github.io | 해석 서버를 부를 수 있는 사이트 |
+
+## 비밀값 — Cloudflare 대시보드 → Workers & Pages → ziwei-api → Settings → Variables and Secrets
+- `ANTHROPIC_API_KEY` (필수)
+- `ACCESS_CODE` (선택): 정하면 초대 코드를 아는 사람만 AI 해석 가능
+
+## 비용 (Sonnet 5.5, 입력 $2 · 출력 $10 / 100만 토큰 기준 대략)
+- 1회: 짧게 약 $0.05 · 보통 약 $0.10 · 깊게 약 $0.15~0.25
+- 하루 한도 30회면 최악의 하루 약 $3~7
+- Anthropic Console(platform.claude.com)에서 월 지출 한도를 걸어 둘 것
+
+## 해석 방식 바꾸기
+`worker/src/prompt.js` — 자미두수프로젝트 지침 원문 + 웹 봇 규칙. 고쳐서 main에 push하면 반영된다.
+
+## 판별 질문·채점표 바꾸기
+`kb.js` — 질문 11개와 별별 점수표. 명반 계산·시간 보정은 `engine.js`.

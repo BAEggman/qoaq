@@ -1,0 +1,21 @@
+# 자미두수 해석 중계 Worker 설정
+# 비밀값(대시보드나 GitHub Actions가 넣음): ANTHROPIC_API_KEY (필수), ACCESS_CODE (선택: 정하면 초대 코드가 있어야 해석 가능)
+name = "ziwei-api"
+main = "src/index.js"
+compatibility_date = "2025-09-01"
+workers_dev = true
+
+[vars]
+MODEL = "claude-sonnet-5-5"          # 더 싸게: "claude-haiku-5-5"
+EFFORT = "medium"                    # low / medium / high
+ALLOWED_ORIGINS = "https://baeggman.github.io"
+DAILY_LIMIT = "30"                   # 사이트 전체 하루 해석 횟수 (한국 시간 자정 초기화)
+PER_IP_DAILY = "3"                   # 한 연결(IP)당 하루 해석 횟수
+
+[[durable_objects.bindings]]
+name = "LIMITER"
+class_name = "Limiter"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Limiter"]
