@@ -1,7 +1,9 @@
 /* kb.js — 예/아니오 판별 문장과 고정 채점표
  * 원칙: 채점표는 질문보다 먼저 정해져 있고 답을 본 뒤 바뀌지 않는다. 답에 따라 달라지는 것은 다음 문장의 순서뿐이다.
  * 문장마다 후보 명반의 '점수'(별 배치로 계산)를 구하고, 점수가 높을수록 '예'라고 답할 확률이 높다고 본다.
- *   P(예 | 후보) = 기본 + (최고 − 기본) × (1 − e^(−점수/1.5))   기본 30%, 최고 85% (체형 문장은 최고 60%)
+ *   원래 곡선 = 기본 + (최고 − 기본) × (1 − e^(−점수/1.5))   기본 30%, 최고 85% (체형 문장은 최고 60%)
+ *   P(예 | 후보) = 50% + 0.6 × (원래 곡선 − 50%)  ← 답 하나의 무게를 60%로 낮춤(답이 채점표만큼 정확하지 않아도 덜 흔들리게)
+ * 답 6개(모르겠다 제외)를 받으면 끝낸다. 모르겠다를 포함해 최대 8문항. 시뮬레이션에서 6개 이후로는 정확도가 오르지 않았다.
  * 공궁: 주성이 없으면 대궁(對宮) 주성을 0.6배로 빌려 온다. 밝기: 좋은 쪽은 廟·旺 ×1.15 / 陷 ×0.7, 나쁜 쪽은 반대.
  */
 (function (root) {
@@ -10,7 +12,7 @@
   var QG = { 廟: 1.15, 旺: 1.15, 得: 1, 利: 1, 平: 0.9, 不: 0.75, 陷: 0.7, '': 1 };
   var QB = { 廟: 0.85, 旺: 0.85, 得: 1, 利: 1, 平: 1.05, 不: 1.15, 陷: 1.2, '': 1 };
   var SHA = ['擎羊', '陀羅', '火星', '鈴星'];
-  var BASE = 0.3, TOP = 0.85, TAU = 1.5, GROUP_CAP = 2, MAX_ASK = 16, MIN_ANS = 6;
+  var BASE = 0.3, TOP = 0.85, TAU = 1.5, K = 0.6, GROUP_CAP = 2, MAX_ASK = 8, TARGET = 6;
 
   function T(s) { var o = {}; s.trim().split(/\s+/).forEach(function (x) { var m = x.match(/^(.+?)([\d.]+)$/); o[m[1]] = +m[2]; }); return o; }
   function F(p, t, k) { return { p: p, t: T(t), k: k == null ? 1 : k }; }
@@ -105,12 +107,12 @@
   /* p[0] = P(예), p[1] = P(아니오) */
   function lik(ch, q) {
     var s = optScore(ch, q), top = q.top || TOP;
-    var y = BASE + (top - BASE) * (1 - Math.exp(-s / TAU));
+    var y = 0.5 + K * (BASE + (top - BASE) * (1 - Math.exp(-s / TAU)) - 0.5);
     return { s: s, p: [y, 1 - y] };
   }
 
-  /* 답 하나에 대한 사람이 읽는 점수: 그 답이 나올 확률이 60% 이상이면 맞음 1, 45% 이상이면 부분 0.5, 아니면 0 */
-  function point(L, a) { if (a < 0) return null; var p = L.p[a]; return p >= 0.6 ? 1 : p >= 0.45 ? 0.5 : 0; }
+  /* 답 하나에 대한 사람이 읽는 점수: 그 답이 나올 확률이 58% 이상이면 맞음 1, 47% 이상이면 애매 0.5, 아니면 0 */
+  function point(L, a) { if (a < 0) return null; var p = L.p[a]; return p >= 0.58 ? 1 : p >= 0.47 ? 0.5 : 0; }
 
   function H(p) { var h = 0; p.forEach(function (x) { if (x > 0) h -= x * Math.log2(x); }); return h; }
 
@@ -136,12 +138,13 @@
   Session.prototype.next = function () {
     var post = this.post(), asked = {}, perG = {}, self = this, best = null, bv = -1;
     this.ans.forEach(function (x) { asked[x.q] = 1; var g = QMAP[x.q].g; perG[g] = (perG[g] || 0) + 1; });
-    if (this.ans.length < MAX_ASK) Q.forEach(function (q) {
+    var n = this.ans.filter(function (x) { return x.a >= 0; }).length, stop = n >= TARGET || this.ans.length >= MAX_ASK;
+    if (!stop) Q.forEach(function (q) {
       if (asked[q.id] || (perG[q.g] || 0) >= GROUP_CAP) return;
       var g = self.gain(q, post); if (g > bv) { bv = g; best = q; }
     });
-    var top = Math.max.apply(null, post), n = this.ans.filter(function (x) { return x.a >= 0; }).length;
-    return { q: bv >= 0.008 ? best : null, gain: bv, top: top, post: post, answered: n, asked: this.ans.length, max: MAX_ASK, enough: top >= 0.9 && n >= MIN_ANS };
+    var top = Math.max.apply(null, post);
+    return { q: !stop && bv >= 0.008 ? best : null, gain: bv, top: top, post: post, answered: n, asked: this.ans.length, target: TARGET, max: MAX_ASK, enough: n >= TARGET };
   };
   Session.prototype.answer = function (qid, a) { this.ans.push({ q: qid, a: a }); };
   Session.prototype.undo = function () { return this.ans.pop(); };
@@ -165,9 +168,9 @@
     if (q.x) r.push(q.x.r);
     if (q.pol === 'good') r.push('밝기 보정: 廟·旺 ×1.15, 陷 ×0.7');
     if (q.pol === 'bad') r.push('밝기 보정: 廟·旺 ×0.85, 陷 ×1.2');
-    r.push('예일 확률: 점수 0이면 30%, 점수가 오를수록 최대 ' + Math.round((q.top || TOP) * 100) + '%');
+    r.push('예일 확률: 점수 0이면 ' + Math.round((0.5 + K * (BASE - 0.5)) * 100) + '%, 점수가 오를수록 최대 ' + Math.round((0.5 + K * ((q.top || TOP) - 0.5)) * 100) + '%');
     return r;
   }
 
-  root.ZWQ = { Q: Q, QMAP: QMAP, Session: Session, lik: lik, point: point, optScore: optScore, rules: rules, items: items, MIN_ANS: MIN_ANS };
+  root.ZWQ = { Q: Q, QMAP: QMAP, Session: Session, lik: lik, point: point, optScore: optScore, rules: rules, items: items, TARGET: TARGET, MAX_ASK: MAX_ASK };
 })(typeof window !== 'undefined' ? window : globalThis);

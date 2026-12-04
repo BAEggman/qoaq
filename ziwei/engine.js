@@ -120,6 +120,12 @@
     return ch;
   }
 
+  /* 시각은 모르고 대략 언제인지만 아는 경우의 시간대(벽시계 기준, 분) */
+  var BANDS = {
+    dawn: [0, 360, '새벽(0~6시)'], morning: [360, 660, '아침(6~11시)'], day: [660, 1020, '낮(11~17시)'],
+    evening: [1020, 1260, '저녁(17~21시)'], night: [1260, 1440, '밤(21~24시)'], am: [0, 720, '오전(0~12시)'], pm: [720, 1440, '오후(12~24시)']
+  };
+
   /* ---------- 입력 → 시간 분포 ---------- */
   function window_(inp) {
     var t0 = inp.time != null ? inp.time : 720, lo, hi;
@@ -128,6 +134,7 @@
       case '15': lo = t0 - 15; hi = t0 + 15; break;
       case '30': lo = t0 - 30; hi = t0 + 30; break;
       case '60': lo = t0 - 60; hi = t0 + 60; break;
+      case 'band': var bd = BANDS[inp.band] || BANDS.am; lo = bd[0]; hi = bd[1]; break;
       case 'am': lo = 0; hi = 720; break;
       case 'pm': lo = 720; hi = 1440; break;
       default: lo = 0; hi = 1440;
@@ -255,7 +262,7 @@
   }
 
   root.ZWE = {
-    BR: BR, BR_KO: BR_KO, STEMS: STEMS, PAL_ORDER: PAL_ORDER, PAL_HJ: PAL_HJ, PAL_KO: PAL_KO, MODES: MODES, CITIES: CITIES,
+    BR: BR, BR_KO: BR_KO, STEMS: STEMS, PAL_ORDER: PAL_ORDER, PAL_HJ: PAL_HJ, PAL_KO: PAL_KO, MODES: MODES, CITIES: CITIES, BANDS: BANDS,
     naive: naive, parts: parts, ymd: ymd, hm: hm, pad: pad, s2l: s2l, l2s: l2s, krStd: krStd, krDst: krDst, eot: eot,
     proxy: proxy, buildChart: buildChart, timeDist: timeDist, candidates: candidates, pathSummary: pathSummary, ageNow: ageNow, majorsText: majorsText
   };
