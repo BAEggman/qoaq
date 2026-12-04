@@ -45,7 +45,7 @@ button,input,select{font:inherit;color:inherit}
   <div class="wrap">
     <div>
       <h1>자미두수 명반 보정<span class="seal hj" aria-hidden="true">紫</span></h1>
-      <p>생년월일과 태어난 시각을 넣고, 예/아니오 질문 몇 개에 답하면 가장 잘 맞는 명반을 골라 AI 해석까지 받을 수 있습니다.</p>
+      <p>생년월일과 태어난 시각을 넣고, 예/아니오 질문 6개에 답하면 가장 잘 맞는 명반을 골라 AI 해석까지 받을 수 있습니다.</p>
     </div>
     <ol class="steps" aria-label="단계">
       <li><button type="button" data-s="1" aria-current="step">1 입력</button></li>
@@ -115,9 +115,17 @@ button,input,select{font:inherit;color:inherit}
             <option value="15">거의 앎 (±15분)</option>
             <option value="30" selected>대략 (±30분)</option>
             <option value="60">한 시간쯤 오차 (±1시간)</option>
-            <option value="am">오전인 것만 앎</option>
-            <option value="pm">오후인 것만 앎</option>
-            <option value="unknown">모름</option>
+            <option value="band">시간대만 앎 (새벽·아침·낮·저녁·밤)</option>
+            <option value="unknown">전혀 모름</option>
+          </select></label>
+          <label id="bandWrap" hidden>대략 언제<select id="band">
+            <option value="dawn">새벽 (0~6시)</option>
+            <option value="morning" selected>아침 (6~11시)</option>
+            <option value="day">낮 (11~17시)</option>
+            <option value="evening">저녁 (17~21시)</option>
+            <option value="night">밤 (21~24시)</option>
+            <option value="am">오전 (0~12시)</option>
+            <option value="pm">오후 (12~24시)</option>
           </select></label>
         </div>
       </fieldset>
@@ -328,8 +336,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
 
 <!-- 스크립트를 고치면 ?v= 값을 올린다. 그래야 방문자 브라우저가 예전 파일을 캐시에서 꺼내 쓰지 않는다. -->
 <script src="vendor/zw-lib.js?v=1"></script>
-<script src="engine.js?v=2"></script>
-<script src="kb.js?v=2"></script>
+<script src="engine.js?v=3"></script>
+<script src="kb.js?v=3"></script>
 <script src="dict.js?v=2"></script>
 <script src="api-config.js?v=2"></script>
 <script>
@@ -370,18 +378,20 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     $('#leapWrap').hidden = cal !== 'lunar';
     $('#lonWrap').hidden = !(city === 'custom' || city === 'abroad');
     $('#utcWrap').hidden = $('#adstWrap').hidden = city !== 'abroad';
-    $('#t').disabled = acc === 'unknown' || acc === 'am' || acc === 'pm';
+    $('#bandWrap').hidden = acc !== 'band';
+    $('#t').disabled = acc === 'unknown' || acc === 'band';
   }
 
   function formState() {
-    var o = {}; ['y', 'm', 'd', 't', 'acc', 'city', 'lon', 'utc', 'mode', 'late', 'leapRule'].forEach(function (k) { o[k] = $('#' + k).value; });
+    var o = {}; ['y', 'm', 'd', 't', 'acc', 'band', 'city', 'lon', 'utc', 'mode', 'late', 'leapRule'].forEach(function (k) { o[k] = $('#' + k).value; });
     ['leap', 'adst', 'dst', 'leak'].forEach(function (k) { o[k] = $('#' + k).checked; });
     o.g = radio('g'); o.cal = radio('cal'); return o;
   }
   function setState(o) {
     if (o.g) $('#g-' + (o.g === 'male' ? 'm' : 'f')).checked = true;
     if (o.cal) $(o.cal === 'lunar' ? '#c-l' : '#c-s').checked = true;
-    ['y', 'm', 't', 'acc', 'city', 'lon', 'utc', 'mode', 'late', 'leapRule'].forEach(function (k) { if (o[k] != null && o[k] !== '') $('#' + k).value = o[k]; });
+    if (o.acc === 'am' || o.acc === 'pm') { o.band = o.acc; o.acc = 'band'; }
+    ['y', 'm', 't', 'acc', 'band', 'city', 'lon', 'utc', 'mode', 'late', 'leapRule'].forEach(function (k) { if (o[k] != null && o[k] !== '') $('#' + k).value = o[k]; });
     fillDays(); if (o.d) $('#d').value = o.d;
     ['leap', 'adst', 'dst', 'leak'].forEach(function (k) { if (o[k] != null) $('#' + k).checked = !!o[k]; });
     syncVis();
@@ -408,7 +418,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     }
     return {
       cal: radio('cal'), y: y, m: +$('#m').value, d: +$('#d').value, leap: radio('cal') === 'lunar' && $('#leap').checked,
-      time: (acc === 'am' || acc === 'pm' || acc === 'unknown') ? null : time, timeText: tv, acc: acc, place: place, cityName: cityName,
+      time: (acc === 'band' || acc === 'unknown') ? null : time, timeText: tv, acc: acc, band: $('#band').value, place: place, cityName: cityName,
       gender: radio('g'), mode: $('#mode').value, lateZi: $('#late').value, leapRule: $('#leapRule').value,
       dstAuto: $('#dst').checked, leak: $('#leak').checked
     };
@@ -446,7 +456,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     s += '<text class="c1" x="200" y="196">' + sjName(top) + '</text><text class="c2" x="200" y="226">가장 유력 ' + pct(mx) + '</text>';
     $('#dial').innerHTML = s;
     var off = function (m) { var o = Math.round(td.offs[m] || 0); return o === 0 ? '' : ' ' + (o > 0 ? '+' : '−') + Math.abs(o) + '분'; };
-    var span = inp.acc === 'unknown' ? '하루 전체' : inp.acc === 'am' ? '오전' : inp.acc === 'pm' ? '오후' : E.hm(W.lo) + '–' + E.hm(W.hi);
+    var span = inp.acc === 'unknown' ? '하루 전체' : inp.acc === 'band' ? E.BANDS[inp.band][2] : E.hm(W.lo) + '–' + E.hm(W.hi);
     lg.push('<span><i style="background:var(--ink);opacity:.6"></i>입력 시각 ' + span + '</span>');
     Object.keys(td.wt.mode).forEach(function (m) { lg.push('<span><i style="background:' + MODE_COL[m] + '"></i>' + E.MODES[m] + off(m) + '</span>'); });
     $('#legend').innerHTML = lg.join('');
@@ -462,7 +472,8 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     if (L && L.leap) n.push('윤' + L.m + '월 출생입니다. 15일 기준으로 나누는 방식과 윤달 전체를 그달로 보는 방식을 모두 후보로 둡니다.');
     if (inp.cal === 'solar' && L) n.push('음력으로는 ' + L.y + '년 ' + (L.leap ? '윤' : '') + L.m + '월 ' + L.d + '일입니다 (한국천문연구원 기준).');
     if (inp.cal === 'lunar') n.push('양력으로는 ' + E.ymd(td.sd) + '입니다.');
-    if (inp.acc === 'unknown') n.push('시각을 모르면 후보가 12개 이상이라, 질문만으로는 좁히기 어렵습니다. 대략이라도 알면 넣어 주세요.');
+    if (inp.acc === 'unknown') n.push('시각을 전혀 모르면 후보가 12개 이상이라 질문만으로는 거의 못 맞힙니다. "시간대만 앎"에서 새벽·아침·낮·저녁·밤 중 하나라도 고르면 후보가 3~4개로 줄어듭니다.');
+    if (inp.acc === 'band') n.push('시간대만 아는 경우라 후보가 여러 개입니다. 판별 질문 6개로 좁히지만, 출생 기록이 있으면 그것이 더 정확합니다.');
     $('#notes').innerHTML = n.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('');
   }
   var tmr = 0;
@@ -523,14 +534,17 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     if (n === 0 && nx.top >= 0.9 && !S.force) {
       h = '<div class="done"><h2>입력한 시각만으로 ' + esc(sjName(best.chart.ti)) + '이 ' + pct(nx.top) + '입니다</h2><p class="sub">출생 기록이 확실하면 바로 결과를 보세요. 집에서 전해 들은 시각이라면 질문 몇 개로 앞뒤 시진과 비교할 수 있습니다.</p>' +
         '<div class="qfoot"><button class="btn pri" type="button" data-act="result">결과 보기</button>' + (nx.q ? '<button class="btn" type="button" data-act="more">질문으로 확인하기</button>' : '') + '</div></div>';
-    } else if (!nx.q || (nx.enough && !S.force)) {
-      h = '<div class="done"><p class="qmeta"><span>질문 ' + nx.answered + '개 답함</span></p><h2>' + (nx.q ? '충분히 가려졌어요' : '질문이 끝났어요') + '</h2>' +
+    } else if (!nx.q) {
+      var capped = !nx.enough && nx.asked >= nx.max;
+      h = '<div class="done"><p class="qmeta"><span>질문 ' + nx.answered + '개 답함</span></p><h2>' + (capped ? '질문이 끝났어요' : '판별이 끝났어요') + '</h2>' +
         '<p class="sub">가장 잘 맞는 시진은 ' + esc(sjName(best.chart.ti)) + ' (' + sjRange(best.chart.ti) + '), 신뢰도 ' + confWord(nx.top) + ' ' + pct(nx.top) + '입니다.' + (nx.top < 0.7 ? ' 신뢰도가 낮으니 출생 기록이 있으면 확인해 보세요.' : '') + '</p>' +
-        '<div class="qfoot"><button class="btn pri" type="button" data-act="result">결과 보기</button>' + (nx.q ? '<button class="btn" type="button" data-act="more">질문 더 하기</button>' : '') + back + '</div></div>';
+        (capped ? '<p class="sub">"잘 모르겠다"가 많아 판별 근거가 약합니다.</p>' : !nx.enough ? '<p class="sub">남은 질문으로는 후보끼리 차이가 거의 없어 여기서 멈췄어요.</p>' : '') +
+        '<div class="qfoot"><button class="btn pri" type="button" data-act="result">결과 보기</button>' + back + '</div></div>';
     } else {
       var q = nx.q; S.curQ = q;
-      h = '<p class="qmeta"><span>질문 ' + (n + 1) + '</span><span>보통 6~12개면 끝나요</span></p>' +
-        '<div class="prog" role="progressbar" aria-label="후보가 가려진 정도" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + Math.min(100, Math.round(nx.top / 0.9 * 100)) + '"><i style="width:' + Math.min(100, Math.round(nx.top / 0.9 * 100)) + '%"></i></div>' +
+      var done = Math.round(nx.answered / nx.target * 100);
+      h = '<p class="qmeta"><span>질문 ' + (nx.answered + 1) + ' / ' + nx.target + '</span><span>' + (n > nx.answered ? '건너뛴 질문은 세지 않아요' : '예·아니오만 누르면 돼요') + '</span></p>' +
+        '<div class="prog" role="progressbar" aria-label="질문 진행" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + done + '"><i style="width:' + done + '%"></i></div>' +
         '<h2 class="stmt">' + esc(q.text) + '</h2><p class="sub">나에게 해당하나요?</p>' +
         '<div class="yn"><button class="ybtn" type="button" data-a="0">예</button><button class="nbtn" type="button" data-a="1">아니오</button></div>' +
         '<div class="qfoot"><button class="btn" type="button" data-a="-1">잘 모르겠다</button>' + (q.na ? '<button class="btn" type="button" data-a="-2">' + esc(q.na) + '</button>' : '') + back +
@@ -645,7 +659,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
     var ch = c.chart, inp = S.inp, td = S.gen.td, r = c.rep, t = new Date(), L = [];
     var today = t.getFullYear() + '-' + E.pad(t.getMonth() + 1) + '-' + E.pad(t.getDate());
     var edge = cur ? (age === cur.dec[0] || age === cur.dec[1] ? '해당' : '비해당') : '모름';
-    var accT = { exact: '±5분', '15': '±15분', '30': '±30분', '60': '±1시간', am: '오전만 앎', pm: '오후만 앎', unknown: '시각 모름' }[inp.acc];
+    var accT = inp.acc === 'band' ? '시간대만 앎: ' + E.BANDS[inp.band][2] : { exact: '±5분', '15': '±15분', '30': '±30분', '60': '±1시간', am: '오전만 앎', pm: '오후만 앎', unknown: '시각 모름' }[inp.acc];
     var star = function (s) { var x = [s.b, s.m ? '化' + s.m : ''].filter(Boolean).join('·'); return s.n + (x ? '(' + x + ')' : ''); };
     L.push('OUTPUT MODE: STANDARD', '', '현재 나이: ' + (age || '') + (age ? ' (명반 대한표와 같은 세는나이)' : ''), '대운 경계 여부: ' + edge, '해석 기준일: ' + today, '특히 궁금한 영역: 전체', '현재 직업·학업 상태:', '현재 고민:', '피하고 싶은 해석 방식:', '', '[명반 원문]');
     L.push('출처: 자미두수 명반 보정 사이트 (배치 iztro · 음력 한국천문연구원 기준)');
@@ -795,7 +809,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
   /* ---------- 채점표 ---------- */
   $('#rulebook').innerHTML = '<ol>' + QZ.Q.map(function (q) {
     return '<li><b>' + esc(q.text) + '</b> <span class="fine">· ' + esc(q.topic) + '</span>' + QZ.rules(q).map(function (r) { return '<div>' + esc(r) + '</div>'; }).join('') + '</li>';
-  }).join('') + '</ol><p class="fine">공통: 공궁이면 대궁 주성을 0.6배로 빌려 옵니다. 같은 묶음의 문장은 최대 2개까지만 묻고, 질문 순서는 답에 따라 바뀌지만 채점표는 바뀌지 않습니다.</p>';
+  }).join('') + '</ol><p class="fine">공통: 답 하나의 무게는 60%로 낮춰 반영합니다(답이 채점표만큼 정확하지 않아도 덜 흔들리게). 답 6개(모르겠다 제외, 최대 8문항)로 끝납니다. 공궁이면 대궁 주성을 0.6배로 빌려 오고, 같은 묶음의 문장은 최대 2개까지만 묻습니다. 질문 순서는 답에 따라 바뀌지만 채점표는 바뀌지 않습니다.</p>';
 
   /* ---------- 시작 ---------- */
   var saved = null;
@@ -803,7 +817,7 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
   var qs = null; try { qs = new URLSearchParams(location.search); } catch (e) { qs = null; }
   if (qs && qs.get('date')) {
     var dt = qs.get('date').split('-');
-    setState({ y: dt[0], m: String(+dt[1]), d: String(+dt[2]), t: qs.get('time') || '', acc: qs.get('acc') || (qs.get('time') ? '30' : 'unknown'), cal: qs.get('cal') === 'lunar' ? 'lunar' : 'solar', leap: qs.get('leap') === '1', g: qs.get('g') === 'm' ? 'male' : qs.get('g') === 'f' ? 'female' : null, city: qs.get('city') || '' });
+    setState({ y: dt[0], m: String(+dt[1]), d: String(+dt[2]), t: qs.get('time') || '', acc: qs.get('acc') || (qs.get('time') ? '30' : 'unknown'), band: qs.get('band') || '', cal: qs.get('cal') === 'lunar' ? 'lunar' : 'solar', leap: qs.get('leap') === '1', g: qs.get('g') === 'm' ? 'male' : qs.get('g') === 'f' ? 'female' : null, city: qs.get('city') || '' });
     $('#sampleNote').hidden = true;
   } else if (saved) { setState(saved); $('#remember').checked = true; $('#sampleNote').hidden = true; }
   syncVis();
