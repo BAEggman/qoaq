@@ -1,16 +1,17 @@
 # 자미두수 해석 중계 Worker 설정
-# 비밀값(대시보드나 GitHub Actions가 넣음): ANTHROPIC_API_KEY (필수), ACCESS_CODE (선택: 정하면 초대 코드가 있어야 해석 가능)
+# 비밀값(Cloudflare 대시보드 → ziwei-api → Settings → Variables and Secrets): ANTHROPIC_API_KEY (필수), ACCESS_CODE (선택: 정하면 초대 코드가 있어야 해석 가능)
 name = "ziwei-api"
 main = "src/index.js"
 compatibility_date = "2025-09-01"
 workers_dev = true
 
 [vars]
-MODEL = "claude-sonnet-5-5"          # 더 싸게: "claude-haiku-5-5"
+MODEL = "claude-sonnet-5-5"          # 더 싸게: "claude-haiku-5-5" (약 1/20)
 EFFORT = "medium"                    # low / medium / high
 ALLOWED_ORIGINS = "https://baeggman.github.io"
-DAILY_LIMIT = "30"                   # 사이트 전체 하루 해석 횟수 (한국 시간 자정 초기화)
-PER_IP_DAILY = "3"                   # 한 연결(IP)당 하루 해석 횟수
+DAILY_BUDGET_USD = "7"               # 하루 최대 지출(달러, 실제 토큰 사용량 기준). 7이면 한 달 약 $200 속도
+PER_IP_DAILY = "5"                   # 한 연결(IP)당 하루 해석 횟수
+DAILY_LIMIT = "400"                  # 하루 최대 횟수 (예산과 별도 안전장치)
 
 [[durable_objects.bindings]]
 name = "LIMITER"

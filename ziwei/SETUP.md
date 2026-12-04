@@ -12,8 +12,9 @@ API 키는 Cloudflare 비밀값에만 있고 페이지 코드에는 없다. 생�
 |---|---|---|
 | MODEL | claude-sonnet-5-5 | `claude-haiku-5-5`로 바꾸면 비용 약 1/20 |
 | EFFORT | medium | low / medium / high |
-| DAILY_LIMIT | 30 | 사이트 전체 하루 해석 수 (한국 시간 자정 초기화) |
-| PER_IP_DAILY | 3 | 한 연결(IP)당 하루 해석 수 |
+| DAILY_BUDGET_USD | 7 | 하루 최대 지출(달러). 실제 토큰 사용량으로 계산하고 한국 시간 자정에 초기화. 7이면 한 달 약 $200 속도 |
+| PER_IP_DAILY | 5 | 한 연결(IP)당 하루 해석 횟수 |
+| DAILY_LIMIT | 400 | 하루 최대 횟수(예산과 별도 안전장치) |
 | ALLOWED_ORIGINS | https://baeggman.github.io | 해석 서버를 부를 수 있는 사이트 |
 
 ## 비밀값 — Cloudflare 대시보드 → Workers & Pages → ziwei-api → Settings → Variables and Secrets
@@ -22,11 +23,11 @@ API 키는 Cloudflare 비밀값에만 있고 페이지 코드에는 없다. 생�
 
 ## 비용 (Sonnet 5.5, 입력 $2 · 출력 $10 / 100만 토큰 기준 대략)
 - 1회: 짧게 약 $0.05 · 보통 약 $0.10 · 깊게 약 $0.15~0.25
-- 하루 한도 30회면 최악의 하루 약 $3~7
+- 하루 예산 $7이면 보통 해석 기준 하루 약 70회, 짧게만 쓰면 약 140회
 - Anthropic Console(platform.claude.com)에서 월 지출 한도를 걸어 둘 것
 
 ## 해석 방식 바꾸기
 `worker/src/prompt.js` — 자미두수프로젝트 지침 원문 + 웹 봇 규칙. 고쳐서 main에 push하면 반영된다.
 
 ## 판별 질문·채점표 바꾸기
-`kb.js` — 질문 11개와 별별 점수표. 명반 계산·시간 보정은 `engine.js`.
+`kb.js` — 예/아니오 판별 문장 39개와 별별 점수표. 명반 계산·시간 보정은 `engine.js`.
