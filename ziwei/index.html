@@ -326,11 +326,12 @@ footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}footer p
   </div>
 </footer>
 
-<script src="vendor/zw-lib.js"></script>
-<script src="engine.js"></script>
-<script src="kb.js"></script>
-<script src="dict.js"></script>
-<script src="api-config.js"></script>
+<!-- 스크립트를 고치면 ?v= 값을 올린다. 그래야 방문자 브라우저가 예전 파일을 캐시에서 꺼내 쓰지 않는다. -->
+<script src="vendor/zw-lib.js?v=1"></script>
+<script src="engine.js?v=2"></script>
+<script src="kb.js?v=2"></script>
+<script src="dict.js?v=2"></script>
+<script src="api-config.js?v=2"></script>
 <script>
 (function () {
   'use strict';
