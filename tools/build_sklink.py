@@ -66,7 +66,8 @@ for c, ks in DROP.items():
         hits[c] = [x for x in hits[c] if f"{x[1]}.{x[2]['n']}" not in ks]
 SKLINK, SKSTOP = {}, {}
 for c in sorted(ids):
-    h = sorted(hits.get(c, []), key=lambda t: t[0])[:6]
+    # [2026-12-07] 여섯 → 열: 十問歌처럼 항목이 많은 카드는 항목마다 정거장이 걸린다
+    h = sorted(hits.get(c, []), key=lambda t: t[0])[:10]
     if not h and orig.get(c) in L:
         x = L[orig[c]]
         h = [(1, x['id'], x['stations'][0])]
