@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한의학 원문 75일 약장</title>
+<meta name="claude:search" content="한의학 교재 총강의 고전 원문 1,573개를 75일로 나눈 어드벤트 캘린더. 한약방 약장 서랍 75칸이 날짜마다 하나씩 열리고, 서랍을 열면 그날 원문이 한자 위 독음과 함께 나오며 노래방 가사처럼 글자마다 색이 차오른다. 낭독 파일을 연결해 따라 읽고, 1·3·7·21일 간격 복습 서랍과 외움 체크·도장이 있다.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Serif+KR:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: 조용하고 단정한 서당·한약방. 공부 도구라 군더더기 없이.
+   IDEA: 한약방 약장(百子櫃). 75개의 작은 서랍이 날마다 하나씩 열리고, 펼친 원문은 노래방 가사처럼 읽힌다.
+   PICTURE: 나무 약장 자체. 놋쇠 손잡이, 한지 이름표, 다 외우면 붉은 인주 도장.
+   COLOUR/TYPE: 호두나무 갈색, 한지, 인주 빨강 하나. Noto Serif KR(한자) + Gowun Batang(본문).
+   LAYOUT: 제목·진행·오늘 복습 → 약장 격자 → 펼친 서랍(가사판) → 아래 고정 재생 막대. */
+:root{color-scheme:light dark;
+--bg:light-dark(#efe5d1,#17110b);--ink:light-dark(#2a1c10,#efe3cc);--mut:light-dark(#6d5a44,#b8a688);
+--wood:light-dark(#5b3a20,#3b2513);--wood2:light-dark(#704829,#4a2f19);--edge:light-dark(#3e2613,#24160b);
+--paper:#f4ead4;--paperInk:#2a1c10;--seal:light-dark(#b3261e,#e0574b);--brass:#c9a24a;--card:light-dark(#fbf6ea,#221910);--line:light-dark(#d9c9a8,#3a2c1d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Gowun Batang",serif;overflow-x:clip;padding-bottom:120px}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,14px);max-width:1240px;margin:0 auto}
+h1{font:700 clamp(28px,4.4vw,44px)/1.08 "Noto Serif KR",serif;margin:0 0 6px;text-wrap:balance}
+.sub{color:var(--mut);margin:0}
+.stats{display:flex;flex-wrap:wrap;gap:10px 28px;margin:16px 0 0;align-items:baseline}
+.stats b{font:700 26px "Noto Serif KR",serif}.stats span{color:var(--mut);font-size:14px}
+.bar{height:8px;background:var(--line);border-radius:4px;margin-top:12px;overflow:hidden}.bar i{display:block;height:100%;background:var(--seal);width:0;transition:width .4s}
+.rev{margin-top:16px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rev small{color:var(--mut);margin-right:4px}
+.chip{font:inherit;font-size:15px;min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip.ok{border-color:var(--seal);color:var(--seal)}
+.cab{margin-top:18px;background:linear-gradient(180deg,var(--wood2),var(--wood));border:10px solid var(--edge);border-radius:6px;padding:10px;box-shadow:0 18px 40px -18px #000a,inset 0 0 0 1px #0004;display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:8px}
+.dr{position:relative;aspect-ratio:1.25;border:0;border-radius:3px;cursor:pointer;padding:0;font:inherit;color:var(--paperInk);background:linear-gradient(180deg,#ffffff14,#0000 40%,#00000026),var(--wood2);box-shadow:inset 0 0 0 2px #00000040,inset 0 2px 0 #ffffff1f,0 2px 0 #0005;transition:transform .15s}
+.dr:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.dr .tag{position:absolute;left:9%;right:9%;top:11%;height:44%;background:var(--paper);border-radius:2px;box-shadow:0 1px 0 #0004;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;padding:2px 4px;overflow:hidden}
+.tag .n{font:700 18px "Noto Serif KR",serif}.tag .t{font-size:11.5px;color:#5c4630;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.dr .knob{position:absolute;left:50%;bottom:14%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#f3dd9c,var(--brass) 55%,#7a5c1c);box-shadow:0 2px 2px #0007}
+.dr.lock{cursor:not-allowed;filter:saturate(.5) brightness(.78)}.dr.lock .knob{width:18px;height:14px;border-radius:3px;margin-left:-9px;background:linear-gradient(#cfae5c,#8a6a24)}.dr.lock .tag{background:#cfc2a6}
+.dr.today{box-shadow:inset 0 0 0 2px var(--brass),0 0 0 3px var(--brass),0 2px 0 #0005}
+.dr.rv .tag::after{content:"복습";position:absolute;top:2px;right:3px;font-size:10px;color:#fff;background:#2f6b5a;border-radius:3px;padding:0 4px}
+.dr.sel{transform:translateY(4px) scale(.97)}
+.dr .stamp{position:absolute;right:6%;bottom:6%;width:32px;height:32px;border:2.5px solid #b3261e;color:#b3261e;border-radius:4px;transform:rotate(-12deg);font:700 18px/27px "Noto Serif KR",serif;text-align:center;background:#f7efdc;display:none}
+.dr.done .stamp{display:block}
+.dr .pct{position:absolute;left:9%;right:9%;bottom:5%;height:4px;background:#0005;border-radius:2px;overflow:hidden}.dr .pct i{display:block;height:100%;background:var(--brass)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;color:var(--mut);font-size:13.5px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+button.b,label.b{font:inherit;font-size:15px;min-height:44px;padding:0 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+button.b:focus-visible,.chip:focus-visible,label.b:focus-within{outline:3px solid var(--brass)}
+button.b.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.dh{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:flex-end;border-bottom:2px solid var(--ink);padding-bottom:10px}
+.dh h2{font:700 30px/1.1 "Noto Serif KR",serif;margin:0}.dh p{margin:4px 0 0;color:var(--mut)}
+.side{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin:14px 0 4px}
+.side div{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:10px 14px}.side small{color:var(--mut);display:block;font-size:13px}.side b{font:700 20px "Noto Serif KR",serif}
+h3{font:700 19px "Noto Serif KR",serif;margin:26px 0 6px;display:flex;flex-wrap:wrap;gap:4px 10px;align-items:baseline}h3 span{font:400 14px "Gowun Batang";color:var(--mut)}
+.it{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;padding:14px 8px;border-bottom:1px solid var(--line);border-radius:6px;transition:background .2s}
+.it.now{background:light-dark(#f6e7c6,#2e2213)}
+.ck{width:44px;height:44px;border-radius:6px;border:2px solid var(--line);background:var(--card);cursor:pointer;font:700 20px "Noto Serif KR";color:var(--seal);display:flex;align-items:center;justify-content:center}
+.ck[aria-pressed=true]{border-color:#b3261e;background:#b3261e;color:#fff}
+.han{font:500 clamp(20px,2.5vw,25px)/1 "Noto Serif KR",serif;display:flex;flex-wrap:wrap;row-gap:12px;align-items:flex-end;cursor:pointer;padding-top:6px}
+.k{display:inline-flex;flex-direction:column;align-items:center;padding:0 1px;position:relative}
+.k rt,.k .rd{font:400 13px/1.2 "Gowun Batang",serif;color:var(--mut);margin-bottom:3px;white-space:nowrap}
+.k.amb .rd{text-decoration:underline dotted var(--seal) 1.5px;text-underline-offset:3px;color:var(--seal)}
+.k .hz{--p:0%;background:linear-gradient(90deg,var(--seal) var(--p),var(--ink) var(--p));-webkit-background-clip:text;background-clip:text;color:transparent}
+.k.dn .hz{--p:100%}.k.dn .rd{color:var(--seal)}
+.pu{font:500 20px "Noto Serif KR";color:var(--mut);align-self:flex-end;padding:0 4px 0 0}
+.hideR .k .rd{visibility:hidden}
+.meta{font-size:13.5px;color:var(--mut);margin-top:6px}
+.tr{grid-column:2;margin-top:4px}
+.tr summary{cursor:pointer;color:var(--seal);font-size:15px;min-height:32px;display:inline-flex;align-items:center}
+.tr p{margin:6px 0 0;background:var(--card);border-left:3px solid var(--seal);padding:8px 12px;border-radius:0 6px 6px 0}
+.it.saying .tr p{outline:2px solid var(--seal)}
+.pop{position:fixed;z-index:9;background:var(--ink);color:var(--bg);padding:8px 12px;border-radius:6px;font-size:14px;max-width:260px;box-shadow:0 6px 18px #0006}
+.empty{color:var(--mut);padding:30px 0}
+.player{position:fixed;left:0;right:0;bottom:0;z-index:5;background:light-dark(#2a1c10f2,#0d0906f2);color:#f4ead4;padding:10px max(4vw,12px) calc(10px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+.player button,.player label{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid #ffffff40;background:#ffffff14;color:#f4ead4;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.player button:focus-visible,.player label:focus-within{outline:3px solid var(--brass)}
+.player .play{background:#b3261e;border-color:#b3261e;min-width:96px;justify-content:center}
+.player input[type=range]{width:110px;accent-color:#c9a24a}
+.player .st{font-size:13.5px;opacity:.85;flex:1 1 220px}
+.player input[type=file]{position:absolute;opacity:0;width:1px;height:1px}
+.seek{flex:1 1 100%;height:10px;cursor:pointer;background:#ffffff26;border-radius:3px;overflow:hidden;display:none}.seek i{display:block;height:100%;width:0;background:#c9a24a}
+.player.au .seek{display:block}
+.hx{display:grid;grid-template-columns:auto 1fr;gap:6px 18px;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;margin-top:10px}
+.hx .big{font:700 64px/1 "Noto Serif KR",serif;color:var(--seal);grid-row:span 3}
+.hx ul{margin:0;padding-left:18px}.hx li{margin:3px 0}.hx li b{font-family:"Noto Serif KR",serif}
+.tip{grid-column:2;border-left:3px solid var(--brass);padding:6px 10px;background:light-dark(#fbf1d8,#2a1f12);border-radius:0 6px 6px 0}
+.tip small{display:block;color:var(--mut);font-size:12.5px}
+.to{grid-column:2;color:var(--mut);font-size:15px;margin-top:2px}
+.sg{display:grid;grid-template-columns:44px 1fr;gap:4px 12px;align-items:center;padding:8px;border-bottom:1px solid var(--line)}
+.sg .w{font:700 19px "Noto Serif KR",serif}.sg .w span{font:400 15px "Gowun Batang";color:var(--mut);margin-left:8px}.sg .m{grid-column:2;font-size:15px}
+.hideR .sg .w span,.hideR .to{visibility:hidden}
+.qz details{border-bottom:1px solid var(--line);padding:10px 4px}.qz summary{cursor:pointer;min-height:32px}.qz p{margin:6px 0 0;color:var(--seal)}
+pre.sc{white-space:pre-wrap;background:var(--card);border:1px solid var(--line);border-radius:6px;padding:12px;font:14px/1.6 "Gowun Batang";max-height:420px;overflow:auto}
+@media(max-width:600px){.cab{grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;border-width:6px;padding:6px}.tag .n{font-size:15px}.tag .t{font-size:10px}.dr .stamp{width:24px;height:24px;font-size:13px;line-height:19px}.it{grid-template-columns:40px 1fr;padding:12px 4px}.ck{width:40px;height:40px}.k .rd{font-size:11.5px}.player .st{flex-basis:100%;order:9}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<section class="band">
+  <h1>한의학 원문 75일 약장</h1>
+  <p class="sub">총강 교재의 고전 원문 1,573개를 교재 순서대로 75칸에 나눴어요. 12월 11일이 1일차이고, 날마다 서랍이 하나씩 열려요.</p>
+  <div class="stats"><div><b id="sN">–</b> <span>오늘 일차</span></div><div><b id="sK">0</b> <span>/ 1,573 외움</span></div><div><b id="sD">0</b> <span>/ 75 서랍 다 외움</span></div></div>
+  <div class="bar"><i id="pBar"></i></div>
+  <div class="rev" id="rev"></div>
+  <div class="cab" id="cab" role="list" aria-label="75일 서랍">불러오는 중…</div>
+  <div class="legend"><span>놋쇠 테: 오늘</span><span>초록 표: 오늘 복습할 서랍(1·3·7·21일 전)</span><span>붉은 畢: 다 외움</span><span>붉은 점선 독음: 읽는 법이 둘 이상이라 확인할 글자</span></div>
+  <div class="row"><button class="b" id="peek" aria-pressed="false">앞으로 올 서랍도 미리 열기</button></div>
+</section>
+<section class="band" id="day"></section>
+<div class="player" id="player">
+  <div class="seek" id="seek"><i></i></div>
+  <button class="play" id="playBtn">▶ 따라 읽기</button>
+  <label title="낭독 파일을 고르면 소리에 맞춰 넘어가요. 블록 파일 여러 개를 한꺼번에 골라도 돼요(이름순으로 이어 틀어요)">♪ 낭독 파일 연결<input type="file" id="audioIn" accept="audio/*" multiple></label>
+  <label>빠르기 <input type="range" id="spd" min="0.2" max="1.2" step="0.05" value="0.55"></label>
+  <button id="hideR" aria-pressed="false">독음 가리기</button>
+  <span class="st" id="st">원문을 누르면 거기서부터 읽어요.</span>
+  <audio id="au" preload="metadata"></audio>
+</div>
+<script>
+{
+const START=new Date(2026,11,11),KEY='hanmun-yakjang-v1',GAPS=[1,3,7,21];
+const OVR={'총강-0021':{'諸':'저'},'총강-0035':{'度':'탁'},'총강-0017':{'兪':'유','易':'역'}};
+let days=[],EUM={},HAN={},sel=null,peek=false,st={};
+try{st=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){st={}}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const today=()=>{const t=new Date();t.setHours(0,0,0,0);return t};
+const N=()=>{const n=Math.round((today()-START)/864e5)+1;return n<1?0:((n-1)%75)+1};
+const dateOf=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return `${d.getMonth()+1}월 ${d.getDate()}일`};
+const open=n=>peek||n<=N();
+const known=d=>d.items.filter(i=>st[i[0]]).length;
+const topic=d=>{const c=d.items.find(i=>i[5]==='C')||d.items[0];const s=c?c[2]:'';return s.includes('·')?s.split('·').pop():s};
+const revDays=()=>{const n=N();return GAPS.map(g=>n-g).filter(x=>x>=1)};
+const CAT={S:['명문장','오늘 범위의 사서 문장. 두 번 읽고 풀이'],Z:['주자주','주자 집주 한 줄'],P:['명제','짧은 원문·명제. 같은 계열끼리 묶어 외워요'],C:['핵심 원전','내경·난경·상한·금궤'],E:['기타 원전','유경·동의보감·경악전서 등']};
+const isH=c=>c>='一'&&c<='鿿';
+// 두음법칙(구절 첫머리만), 不 + ㄷ·ㅈ → 부
+const INIT=s=>Math.floor((s.charCodeAt(0)-0xAC00)/588);
+function duum(r){const c=r.charCodeAt(0)-0xAC00;if(c<0||c>11171)return r;let i=Math.floor(c/588),m=Math.floor(c%588/28),f=c%28;const y=[2,3,6,7,12,17,20];if(i===5){i=y.includes(m)?11:2}if(i===2&&y.includes(m))i=11;return String.fromCharCode(0xAC00+i*588+m*28+f)}
+function toks(it){
+  const t=it[3],ov=it[6]||OVR[it[0]]||{},out=[];let start=true;
+  for(const ch of t){
+    if(isH(ch)){const e=(EUM[ch]||'?').split('/');let r=ov[ch]||e[0];if(start)r=duum(r);out.push({h:ch,r,alt:ov[ch]?[]:e.slice(1)});start=false}
+    else if(/[,.，。：:;；?？!！、]/.test(ch)){out.push({p:ch});start=true}
+    else if(ch===' '){out.push({p:'\u2002'});start=true}
+    else if(ch.trim())out.push({p:ch});
+  }
+  for(let i=0;i<out.length-1;i++){const a=out[i],b=out[i+1];if(a.h==='不'&&b.h&&[3,12].includes(INIT(b.r)))a.r='부'}
+  return out;
+}
+function drawCab(){
+  const n=N(),rv=revDays();
+  $('cab').innerHTML=days.map(d=>{const k=known(d),all=d.items.length,lk=!open(d.d),done=k===all&&all>0;
+    const cls=['dr',lk?'lock':'',d.d===n?'today':'',rv.includes(d.d)?'rv':'',sel===d.d?'sel':'',done?'done':''].join(' ');
+    const lab=lk?`${dateOf(d.d)}에 열려요`:`${d.d}일차, ${topic(d)}, ${all}개 중 ${k}개 외움`;
+    return `<button class="${cls}" role="listitem" data-d="${d.d}" aria-label="${esc(lab)}" ${lk?'aria-disabled="true"':''}><span class="tag"><span class="n">${d.d}</span><span class="t">${lk?esc(dateOf(d.d)):esc(topic(d))}</span></span><span class="knob"></span><span class="stamp">畢</span><span class="pct"><i style="width:${all?Math.round(k/all*100):0}%"></i></span></button>`}).join('');
+  const K=days.reduce((a,d)=>a+known(d),0),D=days.filter(d=>d.items.length&&known(d)===d.items.length).length;
+  $('sN').textContent=n?`${n}일차`:'시작 전';$('sK').textContent=K.toLocaleString('ko-KR');$('sD').textContent=D;$('pBar').style.width=(K/1573*100)+'%';
+  $('rev').innerHTML=n?`<small>오늘 볼 서랍</small><button class="chip" data-d="${n}">오늘 ${n}일차</button>`+rv.map(x=>{const d=days[x-1];const ok=d&&known(d)===d.items.length;return `<button class="chip ${ok?'ok':''}" data-d="${x}">복습 ${x}일차 (${n-x}일 전)</button>`}).join(''):'<small>12월 11일에 1일차가 열려요.</small>';
+}
+let items=[];// current day items in order, with tokens
+function drawDay(){
+  stop();const box=$('day');const d=days.find(x=>x.d===sel);
+  if(!d){box.innerHTML='<p class="empty">위 서랍을 누르면 그날 원문이 여기 펼쳐져요.</p>';items=[];return}
+  const k=known(d);items=[];const H=HAN[d.d];
+  let h=`<div class="dh"><div><h2>${d.d}일차 · ${esc(topic(d))}</h2><p>${dateOf(d.d)} · 총강 p.${esc(d.p)} · 원문 ${d.items.length}개 중 <span id="dk">${k}</span>개 외움</p></div><button class="b" id="allBtn">${k===d.items.length?'체크 모두 풀기':'이 서랍 다 외움'}</button></div>
+  <div class="side"><div><small>오늘의 허사</small><b>${esc(d.x)}</b></div><div><small>명문장·주자주 범위</small><b>${esc(d.r)}</b></div><div><small>성어</small><b>${H?H.sg.length+'개':'준비 중'}</b></div></div>`;
+  const row=(i,extra)=>{const tk=toks(i),ix=items.length;items.push({i,tk});
+    return `<div class="it" id="it${ix}" data-ix="${ix}"><button class="ck" data-id="${esc(i[0])}" aria-pressed="${st[i[0]]?'true':'false'}" aria-label="외웠음 표시">${st[i[0]]?'✓':''}</button><div><div class="han" data-ix="${ix}">${tk.map((t,j)=>t.h?`<span class="k${t.alt.length?' amb':''}" data-j="${j}"><span class="rd">${esc(t.r)}</span><span class="hz">${esc(t.h)}</span></span>`:`<span class="pu">${esc(t.p)}</span>`).join('')}</div>${extra||''}<div class="meta">${i[5]==='S'||i[5]==='Z'?esc(i[2]):`《${esc(i[2])}》 · p.${esc(i[1])} · ${esc(i[0])}`}</div></div><details class="tr"><summary>${i[4]?'풀이 보기':'풀이 안내'}</summary><p>${i[4]?esc(i[4]):'교재에 번역이 없는 명제예요. 같은 계열 명제와 묶어 뜻을 잡아 보세요.'}</p></details></div>`};
+  if(H){
+    const x=H.hx;
+    h+=`<h3>오늘의 허사 <span>${esc(x.hun)}</span></h3><div class="hx"><div class="big">${esc(x.c)}</div><ul>${x.uses.map(u=>`<li>${esc(u[0])} · <b>${esc(u[1])}</b> ${esc(u[2])}</li>`).join('')}</ul><div class="tip"><small>핵심 직관</small>${esc(x.tip)}</div></div>`;
+    h+=`<h3>${CAT.S[0]} <span>${H.sents.length}개 · ${CAT.S[1]}</span></h3>`;
+    H.sents.forEach((s2,k)=>{h+=row([`S${d.d}-${k}`,'',s2.src,s2.h,s2.ko,'S',s2.ov],`<div class="to">${esc(s2.to)}</div>`)});
+    h+=`<h3>${CAT.Z[0]} <span>${H.zhu.length}개 · 붙는 경문을 함께 봐요</span></h3>`;
+    H.zhu.forEach((z,k)=>{h+=row([`Z${d.d}-${k}`,'',`${z.on} ← 집주`,z.h,z.ko,'Z',z.ov],`<div class="to">${esc(z.to)}</div>`)});
+    h+=`<h3>성어 <span>${H.sg.length}개</span></h3>`+H.sg.map(g=>{const id='G:'+g[0];return `<div class="sg"><button class="ck" data-id="${esc(id)}" aria-pressed="${st[id]?'true':'false'}" aria-label="외웠음 표시">${st[id]?'✓':''}</button><div class="w">${esc(g[1])}<span>${esc(g[0])}</span></div><div class="m">${esc(g[2])}${g[3]?` <small style="color:var(--mut)">《${esc(g[3])}》</small>`:''}</div></div>`}).join('');
+  }
+  for(const c of ['P','C','E']){
+    const its=d.items.filter(i=>i[5]===c);if(!its.length)continue;
+    h+=`<h3>${CAT[c][0]} <span>${its.length}개 · ${CAT[c][1]}</span></h3>`;
+    for(const i of its)h+=row(i);
+  }
+  if(H){
+    h+=`<h3>확인 문제 <span>눌러서 답 보기</span></h3><div class="qz">${H.quiz.map((q,k)=>`<details><summary>${k+1}. ${esc(q.q)}</summary><p>${esc(q.a)}</p></details>`).join('')}</div>`;
+    h+=`<h3>낭독 대본 <span>AI Studio에 블록별로 붙여 넣어요</span></h3><div class="row"><button class="b" id="copySc">대본 전체 복사</button></div><details><summary style="cursor:pointer;min-height:40px">대본 펼치기</summary><pre class="sc">${esc(H.script)}</pre></details>`;
+  }else{
+    h+=`<p class="empty">이 날의 한문 묶음(허사·명문장·주자주·성어·확인 문제)은 아직 채우기 전이에요.</p>`;
+  }
+  box.innerHTML=h;buildTL();autoAudio(d.d);
+}
+/* ---- 노래방 재생 ---- */
+let playing=false,raf=0,pos=0,last=0,anchors=[],TL=[],TOT=0,cur=-1;
+const hz=t=>t.filter(x=>x.h).length;
+function buildTL(){// 낭독 대본 순서: (출전) → 원문 두 번 → 풀이. 단위는 대략의 시간 비율
+  TL=[];let u=14;
+  items.forEach((o,ix)=>{const n=hz(o.tk),pc=o.tk.filter(x=>x.p).length,tr=(o.i[4]||'').replace(/[^가-힣]/g,'').length||Math.max(6,n*1.2);
+    if(o.i[5]!=='P'){const a=(o.i[2]||'').length*1.2+3;TL.push({ix,k:'src',s:u,e:u+a});u+=a}
+    for(let r=0;r<2;r++){const a=n*1.55+pc*1.6+3;TL.push({ix,k:'han',s:u,e:u+a,n});u+=a}
+    const a=tr*.62+3;TL.push({ix,k:'tr',s:u,e:u+a});u+=a});
+  TOT=u+6;anchors=[];
+}
+const au=$('au');let hasAu=false;
+/* 낭독 파일: 블록 여러 개를 하나의 긴 소리처럼 이어 붙여 다룬다 */
+let FL=[],fi=0;// FL=[{url,name,dur,off}]
+const VD=()=>FL.length?FL[FL.length-1].off+FL[FL.length-1].dur||1:(au.duration||1);
+const vt=()=>(FL[fi]?FL[fi].off:0)+(au.currentTime||0);
+function loadF(i,t,go){fi=i;const f=FL[i];if(au.src!==f.url)au.src=f.url;const set=()=>{try{au.currentTime=Math.max(0,t)}catch(e){}if(go)au.play().catch(()=>{})};
+  if(au.readyState>=1&&au.src===f.url)set();else au.addEventListener('loadedmetadata',set,{once:true})}
+function seekV(t){let i=FL.findIndex(f=>t<f.off+f.dur);if(i<0)i=FL.length-1;loadF(i,t-FL[i].off,playing)}
+function durOf(url){return new Promise(r=>{const a=new Audio();a.preload='metadata';a.onloadedmetadata=()=>r(isFinite(a.duration)?a.duration:0);a.onerror=()=>r(-1);a.src=url})}
+async function setFiles(list,label){// list=[{url,name}]
+  stop();const ds=await Promise.all(list.map(f=>durOf(f.url)));const ok=list.map((f,k)=>({...f,dur:ds[k]})).filter(f=>f.dur>0);
+  if(!ok.length){$('st').textContent='낭독 파일을 열지 못했어요.';return false}
+  let o=0;ok.forEach(f=>{f.off=o;o+=f.dur});FL=ok;hasAu=true;anchors=[];$('player').classList.add('au');loadF(0,0,false);
+  const m=Math.round(o/60);$('st').textContent=`${label} ${ok.length}개 연결됨(약 ${m}분). 재생 중에 원문을 누르면 그 자리로 소리를 맞춰요.`;return true}
+function clearFiles(){FL=[];fi=0;hasAu=false;anchors=[];$('player').classList.remove('au');au.removeAttribute('src');au.load()}
+/* 저장소의 audio/ 폴더에서 그날 파일(YYYY-MM-DD…)을 찾아 저절로 잇는다 */
+const iso=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let AUL=null;
+async function audioList(){if(AUL)return AUL;let names=[];
+  try{const r=await fetch('audio/list.json',{cache:'no-cache'});if(r.ok)names=await r.json()}catch(e){}
+  try{const m=location.hostname.match(/^([^.]+)\.github\.io$/);const seg=location.pathname.split('/').filter(Boolean);
+    if(m&&seg.length>=1){const dir=seg.slice(1).filter(x=>!/\.html?$/.test(x)).join('/');
+      const r=await fetch(`https://api.github.com/repos/${m[1]}/${seg[0]}/contents/${dir?dir+'/':''}audio`);if(r.ok){const j=await r.json();if(Array.isArray(j))names=names.concat(j.filter(x=>x.type==='file').map(x=>x.name))}}}catch(e){}
+  AUL=[...new Set(names)].filter(x=>/\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(x)).sort();return AUL}
+let audDay=0;async function autoAudio(n){if(!n||audDay===n)return;audDay=n;if(FL.length){stop();clearFiles()}const want=iso(n);const L=(await audioList()).filter(x=>x.startsWith(want));
+  if(audDay!==n||hasAu)return;if(!L.length){$('st').textContent='이 날 낭독 파일은 아직 없어요. 원문을 누르면 거기서부터 읽어요.';return}
+  await setFiles(L.map(x=>({url:'audio/'+encodeURIComponent(x),name:x,auto:true})),`${dateOf(n)} 낭독 파일`)}
+function unitAt(t){// 오디오 시각 → 대본 단위 (누른 자리로 다시 맞춘 기준점 사이를 선형으로)
+  const D=VD();const A=[{t:0,u:0},...anchors.filter(a=>a.t<D),{t:D,u:TOT}].sort((a,b)=>a.t-b.t);
+  for(let i=0;i<A.length-1;i++)if(t<=A[i+1].t){const a=A[i],b=A[i+1];return a.u+(b.u-a.u)*((t-a.t)/Math.max(.001,b.t-a.t))}return TOT}
+function timeAtUnit(u){const D=VD();const A=[{t:0,u:0},...anchors,{t:D,u:TOT}].sort((a,b)=>a.u-b.u);for(let i=0;i<A.length-1;i++)if(u<=A[i+1].u){const a=A[i],b=A[i+1];return a.t+(b.t-a.t)*((u-a.u)/Math.max(.001,b.u-a.u))}return D}
+function paint(u){
+  const seg=TL.find(s=>u>=s.s&&u<s.e)||null;
+  const ix=seg?seg.ix:-1;
+  if(ix!==cur){document.querySelectorAll('.it.now').forEach(e=>e.classList.remove('now','saying'));cur=ix;
+    if(ix>=0){const el=$('it'+ix);el.classList.add('now');el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
+  if(ix<0)return;const el=$('it'+ix),ks=el.querySelectorAll('.k');
+  el.classList.toggle('saying',seg.k==='tr');if(seg.k==='tr')el.querySelector('details').open=true;
+  let f=0;if(seg.k==='han')f=(u-seg.s)/(seg.e-seg.s-3)*ks.length;else if(seg.k==='tr')f=ks.length;
+  ks.forEach((k,j)=>{const p=Math.max(0,Math.min(1,f-j));k.classList.toggle('dn',p>=1);k.querySelector('.hz').style.setProperty('--p',(p>0&&p<1?p*100:p>=1?100:0)+'%')});
+  $('st').textContent=seg.k==='src'?'출전':seg.k==='han'?`원문 ${TL.filter(s=>s.ix===ix&&s.k==='han').indexOf(seg)+1}번째 읽기`:'풀이';
+}
+function tick(ts){
+  if(!playing)return;
+  if(hasAu){pos=unitAt(vt());$('seek').firstElementChild.style.width=(vt()/VD()*100)+'%'}
+  else{const dt=(ts-(last||ts))/1000;last=ts;pos+=dt/(+$('spd').value);}
+  paint(pos);if(pos>=TOT-6&&!hasAu){stop();$('st').textContent='오늘 서랍 끝까지 읽었어요.';return}
+  raf=requestAnimationFrame(tick);
+}
+function play(){if(!items.length){$('st').textContent='먼저 서랍을 여세요.';return}playing=true;last=0;$('playBtn').textContent='❚❚ 멈춤';
+  if(hasAu){au.play().catch(()=>{$('st').textContent='재생이 막혔어요. 한 번 더 눌러 주세요.';stop()})}raf=requestAnimationFrame(tick)}
+function stop(){playing=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶ 따라 읽기';if(hasAu)au.pause()}
+function jumpTo(ix){const s=TL.find(x=>x.ix===ix&&x.k!=='src')||TL.find(x=>x.ix===ix);if(!s)return;
+  if(hasAu){const s0=TL.find(x=>x.ix===ix);if(playing){const T=vt();anchors=anchors.filter(a=>Math.abs(a.u-s0.s)>1&&Math.abs(a.t-T)>1);anchors.push({t:T,u:s0.s});$('st').textContent='지금 듣는 자리에 맞췄어요.'}else{seekV(timeAtUnit(s0.s))}}
+  else pos=s.s;cur=-2;paint(hasAu?unitAt(vt()):pos)}
+$('playBtn').onclick=()=>playing?stop():play();
+$('seek').onclick=e=>{if(!hasAu)return;const r=e.currentTarget.getBoundingClientRect();seekV((e.clientX-r.left)/r.width*VD());cur=-2;paint(unitAt(vt()))};
+$('audioIn').onchange=e=>{const fs=[...e.target.files].sort((a,b)=>a.name.localeCompare(b.name,'ko',{numeric:true}));if(!fs.length)return;setFiles(fs.map(f=>({url:URL.createObjectURL(f),name:f.name})),'고른 파일')};
+au.onended=()=>{if(fi<FL.length-1){loadF(fi+1,0,playing);return}stop();$('st').textContent='낭독이 끝났어요.'};
+$('hideR').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);e.currentTarget.textContent=on?'독음 보이기':'독음 가리기';$('day').classList.toggle('hideR',on)};
+function pick(n){sel=n;drawCab();drawDay();$('day').scrollIntoView({behavior:'auto'})}
+$('cab').addEventListener('click',e=>{const b=e.target.closest('.dr');if(!b)return;const n=+b.dataset.d;if(open(n))pick(n)});
+$('rev').addEventListener('click',e=>{const b=e.target.closest('.chip');if(b)pick(+b.dataset.d)});
+let popEl=null;const closePop=()=>{if(popEl){popEl.remove();popEl=null}};
+$('day').addEventListener('click',e=>{
+  const c=e.target.closest('.ck');
+  if(c){const id=c.dataset.id;if(st[id])delete st[id];else st[id]=1;save();c.setAttribute('aria-pressed',st[id]?'true':'false');c.textContent=st[id]?'✓':'';const d=days.find(x=>x.d===sel);$('dk').textContent=known(d);$('allBtn').textContent=known(d)===d.items.length?'체크 모두 풀기':'이 서랍 다 외움';drawCab();return}
+  if(e.target.id==='copySc'){const H=HAN[sel];navigator.clipboard.writeText(H.script).then(()=>{e.target.textContent='복사했어요'},()=>{e.target.textContent='복사가 막혔어요. 펼쳐서 직접 복사해 주세요'});return}
+  if(e.target.id==='allBtn'){const d=days.find(x=>x.d===sel);const full=known(d)===d.items.length;d.items.forEach(i=>{if(full)delete st[i[0]];else st[i[0]]=1});save();drawCab();drawDay();return}
+  const k=e.target.closest('.k.amb');closePop();
+  if(k){const ix=+k.closest('.han').dataset.ix,t=items[ix].tk[+k.dataset.j];popEl=document.createElement('div');popEl.className='pop';popEl.textContent=`${t.h}: 여기서는 '${t.r}'로 읽었어요. 다른 독음 ${t.alt.join('·')}. 뜻에 따라 달라지니 확인해 주세요.`;document.body.append(popEl);const r=k.getBoundingClientRect();popEl.style.left=Math.max(8,Math.min(innerWidth-270,r.left))+'px';popEl.style.top=(r.top-popEl.offsetHeight-8<8?r.bottom+8:r.top-popEl.offsetHeight-8)+'px';setTimeout(closePop,4000);return}
+  const hn=e.target.closest('.han');if(hn){jumpTo(+hn.dataset.ix);if(!playing)$('st').textContent='여기서부터 읽어요. ▶를 누르세요.'}
+});
+addEventListener('scroll',closePop,{passive:true});
+$('peek').addEventListener('click',e=>{peek=!peek;e.currentTarget.setAttribute('aria-pressed',peek);e.currentTarget.classList.toggle('on',peek);drawCab()});
+Promise.all([fetch('days.json').then(r=>r.json()),fetch('eum.json').then(r=>r.json()),fetch('han.json').then(r=>r.json()).catch(()=>({}))]).then(([j,m,h])=>{days=j;EUM=m;HAN=h;sel=N()||null;drawCab();drawDay()}).catch(()=>{$('cab').textContent='원문 자료를 불러오지 못했어요. 새로 고침해 주세요.'});
+}
+</script>
+</body>
+</html>
