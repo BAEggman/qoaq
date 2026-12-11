@@ -138,9 +138,9 @@ const isH=c=>c>='一'&&c<='鿿';
 const INIT=s=>Math.floor((s.charCodeAt(0)-0xAC00)/588);
 function duum(r){const c=r.charCodeAt(0)-0xAC00;if(c<0||c>11171)return r;let i=Math.floor(c/588),m=Math.floor(c%588/28),f=c%28;const y=[2,3,6,7,12,17,20];if(i===5){i=y.includes(m)?11:2}if(i===2&&y.includes(m))i=11;return String.fromCharCode(0xAC00+i*588+m*28+f)}
 function toks(it){
-  const t=it[3],ov=it[6]||OVR[it[0]]||{},out=[];let start=true;
+  const t=it[3],ov=it[6]||OVR[it[0]]||{},out=[],cn={};let start=true;
   for(const ch of t){
-    if(isH(ch)){const e=(EUM[ch]||'?').split('/');let r=ov[ch]||e[0];if(start)r=duum(r);out.push({h:ch,r,alt:ov[ch]?[]:e.slice(1)});start=false}
+    if(isH(ch)){const e=(EUM[ch]||'?').split('/');cn[ch]=(cn[ch]||0)+1;let o=ov[ch];if(Array.isArray(o))o=o[cn[ch]-1];let r=o||e[0];if(start)r=duum(r);out.push({h:ch,r,alt:o?[]:e.slice(1)});start=false}
     else if(/[,.，。：:;；?？!！、]/.test(ch)){out.push({p:ch});start=true}
     else if(ch===' '){out.push({p:'\u2002'});start=true}
     else if(ch.trim())out.push({p:ch});
