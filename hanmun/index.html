@@ -235,16 +235,18 @@ async function setFiles(list,label){// list=[{url,name}]
 function clearFiles(){FL=[];fi=0;hasAu=false;anchors=[];$('player').classList.remove('au');au.removeAttribute('src');au.load()}
 /* 저장소의 audio/ 폴더에서 그날 파일(YYYY-MM-DD…)을 찾아 저절로 잇는다 */
 const iso=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let AUL=null;
+let AUL=null,DRV={};
 async function audioList(){if(AUL)return AUL;let names=[];
   try{const r=await fetch('audio/list.json',{cache:'no-cache'});if(r.ok)names=await r.json()}catch(e){}
   try{const m=location.hostname.match(/^([^.]+)\.github\.io$/);const seg=location.pathname.split('/').filter(Boolean);
     if(m&&seg.length>=1){const dir=seg.slice(1).filter(x=>!/\.html?$/.test(x)).join('/');
       const r=await fetch(`https://api.github.com/repos/${m[1]}/${seg[0]}/contents/${dir?dir+'/':''}audio`);if(r.ok){const j=await r.json();if(Array.isArray(j))names=names.concat(j.filter(x=>x.type==='file').map(x=>x.name))}}}catch(e){}
-  AUL=[...new Set(names)].filter(x=>/\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(x)).sort();return AUL}
+  names=names.filter(x=>/\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(x));const base=new Set(names.map(x=>x.replace(/\.[^.]+$/,'')));
+  try{const r=await fetch('audio/drive.json',{cache:'no-cache'});if(r.ok){DRV=await r.json();for(const k in DRV)if(!base.has(k))names.push(k+'.drive')}}catch(e){}
+  AUL=[...new Set(names)].sort();return AUL}
 let audDay=0;async function autoAudio(n){if(!n||audDay===n)return;audDay=n;if(FL.length){stop();clearFiles()}const want=iso(n);const L=(await audioList()).filter(x=>x.startsWith(want));
   if(audDay!==n||hasAu)return;if(!L.length){$('st').textContent='이 날 낭독 파일은 아직 없어요. 원문을 누르면 거기서부터 읽어요.';return}
-  await setFiles(L.map(x=>({url:'audio/'+encodeURIComponent(x),name:x,auto:true})),`${dateOf(n)} 낭독 파일`)}
+  await setFiles(L.map(x=>{const k=x.replace(/\.drive$/,'');return {url:x.endsWith('.drive')?'https://drive.google.com/uc?export=download&id='+DRV[k]:'audio/'+encodeURIComponent(x),name:k,auto:true}}),`${dateOf(n)} 낭독 파일`)}
 function unitAt(t){// 오디오 시각 → 대본 단위 (누른 자리로 다시 맞춘 기준점 사이를 선형으로)
   const D=VD();const A=[{t:0,u:0},...anchors.filter(a=>a.t<D),{t:D,u:TOT}].sort((a,b)=>a.t-b.t);
   for(let i=0;i<A.length-1;i++)if(t<=A[i+1].t){const a=A[i],b=A[i+1];return a.u+(b.u-a.u)*((t-a.t)/Math.max(.001,b.t-a.t))}return TOT}
