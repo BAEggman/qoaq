@@ -249,8 +249,8 @@ let audDay=0;async function autoAudio(n){if(!n||audDay===n)return;audDay=n;if(FL
   if(audDay!==n||hasAu)return;const box=$('drvBox');box.innerHTML='';box.style.display='none';
   if(!L.length){$('st').textContent='이 날 낭독 파일은 아직 없어요. 원문을 누르면 거기서부터 읽어요.';return}
   const D=L.filter(x=>x.endsWith('.drive')),F=L.filter(x=>!x.endsWith('.drive'));
-  if(D.length){const nm=['한문','원문 앞','원문 뒤'];box.style.display='block';
-    box.innerHTML=D.map(x=>{const k=x.replace(/\.drive$/,''),no=+k.split('-').pop();return `<div style="margin:.3rem 0"><div style="font-size:.85em;opacity:.8">♪ ${nm[no-1]||('낭독 '+no)}</div><iframe src="https://drive.google.com/file/d/${DRV[k]}/preview" style="width:100%;max-width:640px;height:64px;border:0" allow="autoplay" loading="lazy"></iframe></div>`}).join('');
+  if(D.length){const nm=['한문','원문 앞','원문 뒤'];box.style.display='flex';box.style.gap='.5rem';box.style.flexWrap='wrap';
+    box.innerHTML=D.map(x=>{const k=x.replace(/\.drive$/,''),no=+k.split('-').pop();return `<div style="flex:1 1 220px;min-width:0"><div style="font-size:.85em;opacity:.8">♪ ${nm[no-1]||('낭독 '+no)}</div><iframe src="https://drive.google.com/file/d/${DRV[k]}/preview" style="width:100%;height:84px;border:0;border-radius:6px" allow="autoplay" loading="lazy"></iframe></div>`}).join('');
     if(!F.length){$('st').textContent='낭독은 아래 플레이어로 들어요 (드라이브에서 재생, 원문 따라가기는 안 돼요).';return}}
   await setFiles(F.map(x=>({url:'audio/'+encodeURIComponent(x),name:x,auto:true})),`${dateOf(n)} 낭독 파일`)}
 function unitAt(t){// 오디오 시각 → 대본 단위 (누른 자리로 다시 맞춘 기준점 사이를 선형으로)
