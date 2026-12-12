@@ -231,18 +231,21 @@ function durOf(url){return new Promise(r=>{const a=new Audio();a.preload='metada
 async function setFiles(list,label){// list=[{url,name}]
   stop();const ds=await Promise.all(list.map(f=>durOf(f.url)));const ok=list.map((f,k)=>({...f,dur:ds[k]})).filter(f=>f.dur>0);
   if(!ok.length){$('st').textContent='낭독 파일을 열지 못했어요.';return false}
-  let o=0;ok.forEach(f=>{f.off=o;o+=f.dur});FL=ok;hasAu=true;anchors=[];$('player').classList.add('au');loadF(0,0,false);
+  let o=0;ok.forEach(f=>{f.off=o;o+=f.dur});FL=ok;hasAu=true;anchors=[];syncTL();$('player').classList.add('au');loadF(0,0,false);
   const m=Math.round(o/60);$('st').textContent=`${label} ${ok.length}개 연결됨(약 ${m}분). 재생 중에 원문을 누르면 그 자리로 소리를 맞춰요.`;return true}
-function clearFiles(){FL=[];fi=0;hasAu=false;anchors=[];$('player').classList.remove('au');au.removeAttribute('src');au.load()}
+function syncTL(){SYNCON=FL.some(f=>SYNC[f.name]);if(!SYNCON)return;TL=[];const rep={};
+  FL.forEach(f=>(SYNC[f.name]||[]).forEach(([t0,t1,ix,k,a,b])=>{if(ix<0||k==='intro')return;const g=ix+':'+a;if(k==='han')rep[g]=(rep[g]||0)+1;TL.push({ix,k,s:f.off+t0,e:f.off+t1,a,b,rep:rep[g]})}));TOT=VD()}
+function clearFiles(){SYNCON=false;FL=[];fi=0;hasAu=false;anchors=[];$('player').classList.remove('au');au.removeAttribute('src');au.load()}
 /* 저장소의 audio/ 폴더에서 그날 파일(YYYY-MM-DD…)을 찾아 저절로 잇는다 */
 const iso=n=>{const d=new Date(START);d.setDate(d.getDate()+n-1);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
-let AUL=null,DRV={},REL={};const RELBASE='https://github.com/BAEggman/qoaq/releases/download/hanmun-audio/';
+let AUL=null,DRV={},REL={},SYNC={},SYNCON=false;const RELBASE='https://github.com/BAEggman/qoaq/releases/download/hanmun-audio/';
 async function audioList(){if(AUL)return AUL;let names=[];
   try{const r=await fetch('audio/list.json',{cache:'no-cache'});if(r.ok)names=await r.json()}catch(e){}
   try{const m=location.hostname.match(/^([^.]+)\.github\.io$/);const seg=location.pathname.split('/').filter(Boolean);
     if(m&&seg.length>=1){const dir=seg.slice(1).filter(x=>!/\.html?$/.test(x)).join('/');
       const r=await fetch(`https://api.github.com/repos/${m[1]}/${seg[0]}/contents/${dir?dir+'/':''}audio`);if(r.ok){const j=await r.json();if(Array.isArray(j))names=names.concat(j.filter(x=>x.type==='file').map(x=>x.name))}}}catch(e){}
   names=names.filter(x=>/\.(mp3|m4a|aac|wav|ogg|opus|webm)$/i.test(x));const base=new Set(names.map(x=>x.replace(/\.[^.]+$/,'')));
+  try{const r=await fetch('audio/sync.json',{cache:'no-cache'});if(r.ok)SYNC=await r.json()}catch(e){}
   try{const r=await fetch('audio/release.json',{cache:'no-cache'});if(r.ok){REL=await r.json();for(const k in REL)if(!base.has(k)){names.push(k+'.rel');base.add(k)}}}catch(e){}
   try{const r=await fetch('audio/drive.json',{cache:'no-cache'});if(r.ok){DRV=await r.json();for(const k in DRV)if(!base.has(k))names.push(k+'.drive')}}catch(e){}
   AUL=[...new Set(names)].sort();return AUL}
@@ -254,20 +257,21 @@ let audDay=0;async function autoAudio(n){if(!n||audDay===n)return;audDay=n;if(FL
     box.innerHTML=D.map(x=>{const k=x.replace(/\.drive$/,''),no=+k.split('-').pop();return `<div style="flex:1 1 220px;min-width:0"><div style="font-size:.85em;opacity:.8">♪ ${nm[no-1]||('낭독 '+no)}</div><iframe src="https://drive.google.com/file/d/${DRV[k]}/preview" style="width:100%;height:84px;border:0;border-radius:6px" allow="autoplay" loading="lazy"></iframe></div>`}).join('');
     if(!F.length){$('st').textContent='낭독은 아래 플레이어로 들어요 (드라이브에서 재생, 원문 따라가기는 안 돼요).';return}}
   await setFiles(F.map(x=>x.endsWith('.rel')?{url:RELBASE+encodeURIComponent(REL[x.slice(0,-4)]),name:x.slice(0,-4),auto:true}:{url:'audio/'+encodeURIComponent(x),name:x,auto:true}),`${dateOf(n)} 낭독 파일`)}
-function unitAt(t){// 오디오 시각 → 대본 단위 (누른 자리로 다시 맞춘 기준점 사이를 선형으로)
+function unitAt(t){if(SYNCON)return t;// 오디오 시각 → 대본 단위 (누른 자리로 다시 맞춘 기준점 사이를 선형으로)
   const D=VD();const A=[{t:0,u:0},...anchors.filter(a=>a.t<D),{t:D,u:TOT}].sort((a,b)=>a.t-b.t);
   for(let i=0;i<A.length-1;i++)if(t<=A[i+1].t){const a=A[i],b=A[i+1];return a.u+(b.u-a.u)*((t-a.t)/Math.max(.001,b.t-a.t))}return TOT}
-function timeAtUnit(u){const D=VD();const A=[{t:0,u:0},...anchors,{t:D,u:TOT}].sort((a,b)=>a.u-b.u);for(let i=0;i<A.length-1;i++)if(u<=A[i+1].u){const a=A[i],b=A[i+1];return a.t+(b.t-a.t)*((u-a.u)/Math.max(.001,b.u-a.u))}return D}
+function timeAtUnit(u){if(SYNCON)return u;const D=VD();const A=[{t:0,u:0},...anchors,{t:D,u:TOT}].sort((a,b)=>a.u-b.u);for(let i=0;i<A.length-1;i++)if(u<=A[i+1].u){const a=A[i],b=A[i+1];return a.t+(b.t-a.t)*((u-a.u)/Math.max(.001,b.u-a.u))}return D}
 function paint(u){
   const seg=TL.find(s=>u>=s.s&&u<s.e)||null;
   const ix=seg?seg.ix:-1;
   if(ix!==cur){document.querySelectorAll('.it.now').forEach(e=>e.classList.remove('now','saying'));cur=ix;
     if(ix>=0){const el=$('it'+ix);el.classList.add('now');el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}}
-  if(ix<0)return;const el=$('it'+ix),ks=el.querySelectorAll('.k');
+  if(ix<0){if(SYNCON&&hasAu)$('st').textContent=FL[fi]&&!SYNC[FL[fi].name]?'한문 익히기 낭독 중이에요. 원문 따라가기는 의서 낭독부터 시작해요.':'의서 낭독 들어가는 말';return}const el=$('it'+ix),ks=el.querySelectorAll('.k');
   el.classList.toggle('saying',seg.k==='tr');if(seg.k==='tr')el.querySelector('details').open=true;
-  let f=0;if(seg.k==='han')f=(u-seg.s)/(seg.e-seg.s-3)*ks.length;else if(seg.k==='tr')f=ks.length;
+  let f=0;if(seg.a!=null){const A=seg.a,B=Math.min(seg.b,ks.length);if(seg.k==='han')f=A+(B-A)*Math.min(1,(u-seg.s)/Math.max(.3,seg.e-seg.s-.4));else if(seg.k==='tr')f=B;else f=A}
+  else if(seg.k==='han')f=(u-seg.s)/(seg.e-seg.s-3)*ks.length;else if(seg.k==='tr')f=ks.length;
   ks.forEach((k,j)=>{const p=Math.max(0,Math.min(1,f-j));k.classList.toggle('dn',p>=1);k.querySelector('.hz').style.setProperty('--p',(p>0&&p<1?p*100:p>=1?100:0)+'%')});
-  $('st').textContent=seg.k==='src'?'출전':seg.k==='han'?`원문 ${TL.filter(s=>s.ix===ix&&s.k==='han').indexOf(seg)+1}번째 읽기`:'풀이';
+  $('st').textContent=seg.k==='src'?'출전':seg.k==='han'?`원문 ${seg.rep||TL.filter(s=>s.ix===ix&&s.k==='han').indexOf(seg)+1}번째 읽기`:'풀이';
 }
 function tick(ts){
   if(!playing)return;
@@ -280,7 +284,8 @@ function play(){if(!items.length){$('st').textContent='먼저 서랍을 여세�
   if(hasAu){au.play().catch(()=>{$('st').textContent='재생이 막혔어요. 한 번 더 눌러 주세요.';stop()})}raf=requestAnimationFrame(tick)}
 function stop(){playing=false;cancelAnimationFrame(raf);$('playBtn').textContent='▶ 따라 읽기';if(hasAu)au.pause()}
 function jumpTo(ix){const s=TL.find(x=>x.ix===ix&&x.k!=='src')||TL.find(x=>x.ix===ix);if(!s)return;
-  if(hasAu){const s0=TL.find(x=>x.ix===ix);if(playing){const T=vt();anchors=anchors.filter(a=>Math.abs(a.u-s0.s)>1&&Math.abs(a.t-T)>1);anchors.push({t:T,u:s0.s});$('st').textContent='지금 듣는 자리에 맞췄어요.'}else{seekV(timeAtUnit(s0.s))}}
+  if(hasAu&&SYNCON){seekV(TL.find(x=>x.ix===ix).s+.02)}
+  else if(hasAu){const s0=TL.find(x=>x.ix===ix);if(playing){const T=vt();anchors=anchors.filter(a=>Math.abs(a.u-s0.s)>1&&Math.abs(a.t-T)>1);anchors.push({t:T,u:s0.s});$('st').textContent='지금 듣는 자리에 맞췄어요.'}else{seekV(timeAtUnit(s0.s))}}
   else pos=s.s;cur=-2;paint(hasAu?unitAt(vt()):pos)}
 $('playBtn').onclick=()=>playing?stop():play();
 $('seek').onclick=e=>{if(!hasAu)return;const r=e.currentTarget.getBoundingClientRect();seekV((e.clientX-r.left)/r.width*VD());cur=-2;paint(unitAt(vt()))};
