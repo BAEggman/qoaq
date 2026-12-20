@@ -206,7 +206,7 @@
   <div class="dday" id="ddayBar">
     <div>
       <div class="dnum">D<b>−<span id="ddayN">—</span></b></div>
-      <div class="dl">한의학개론 시험 · <span id="examDate">2027. 1. 1.</span></div>
+      <div class="dl">한의학개론 시험 · <span id="examDate">2028. 1. 1.</span></div>
     </div>
     <div class="pace">
       <div class="pk">신규 <span id="paceN">—</span>장</div>
@@ -296,7 +296,7 @@
       <div class="princ">
         <div class="p"><b>능동 인출 (타이핑 불필요)</b><span class="tag">Testing Effect</span><p>답을 보기 전에 소리 내어/머릿속으로 떠올립니다. 덮고 떠올리기(covert retrieval)는 써서 인출하는 것과 효과가 같습니다. (Smith, Roediger & Karpicke, 2013)</p></div>
         <div class="p"><b>단계 공개 · 자기 대조</b><span class="tag">Generation</span><p>정답을 조각으로 가려두고 하나씩 떠올린 뒤 탭해 확인합니다. 한자를 타이핑하지 않고도 인출 부담을 유지합니다.</p></div>
-        <div class="p"><b>간격 반복 + 시험일 거버너</b><span class="tag">Spacing</span><p>맞힌 카드는 점점 긴 간격(1→3→7→21일)으로 다시 나옵니다. 다만 <b>시험일(2027.1.1)이 가까울수록 간격이 자동 압축</b>되어, 남은 기간 안에 모든 카드를 다시 만나고 시험일을 넘겨 밀리지 않습니다. (Cepeda et al., 2006)</p></div>
+        <div class="p"><b>간격 반복 + 시험일 거버너</b><span class="tag">Spacing</span><p>맞힌 카드는 점점 긴 간격(1→3→7→21일)으로 다시 나옵니다. 다만 <b>시험일(2028.1.1)이 가까울수록 간격이 자동 압축</b>되어, 남은 기간 안에 모든 카드를 다시 만나고 시험일을 넘겨 밀리지 않습니다. (Cepeda et al., 2006)</p></div>
         <div class="p"><b>교차 연습</b><span class="tag">Interleaving</span><p>여러 과목을 섞어, 헷갈리는 개념을 변별하는 힘을 기릅니다.</p></div>
         <div class="p"><b>메타인지 보정</b><span class="tag">Calibration</span><p>공개 전 확신도를 고르고, 실제 정답률과 대조해 <b>과신</b>을 드러냅니다. (Dunlosky & Rawson)</p></div>
         <div class="p"><b>바람직한 어려움</b><span class="tag">Desirable Difficulty</span><p>재인(고르기)보다 인출(떠올리기)이 어렵지만 더 잘 남습니다. (Bjork)</p></div>
@@ -680,7 +680,7 @@ const EXP = {
 /* ---------- state ---------- */
 const KEY="hanui_retrieval_v1";
 const INTERVALS=[0, 0, 1, 3, 7, 21]; // days by box (index 1..5)
-const EXAM = new Date("2027-01-01T00:00:00");   // 한의학개론 시험일
+const EXAM = new Date("2028-01-01T00:00:00");   // 한의학개론 시험일
 function daysLeft(){ return Math.max(0, Math.ceil((EXAM - Date.now())/DAY)); }
 // 시험일 거버너: 시험이 가까울수록 간격을 압축해 남은 기간에 모든 카드를 다시 만남
 function governedInterval(box){
